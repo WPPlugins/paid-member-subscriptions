@@ -68,8 +68,8 @@ class PMS_IpnListener {
     private $response_status = '';
     private $response = '';
 
-    const PAYPAL_HOST = 'ipnpb.paypal.com';
-    const SANDBOX_HOST = 'ipnpb.sandbox.paypal.com';
+    const PAYPAL_HOST = 'www.paypal.com';
+    const SANDBOX_HOST = 'www.sandbox.paypal.com';
     
     /**
      *  Post Back Using cURL
@@ -90,7 +90,7 @@ class PMS_IpnListener {
             $uri = 'http://'.$this->getPaypalHost().'/cgi-bin/webscr';
             $this->post_uri = $uri;
         }
-
+        
         $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, $uri);

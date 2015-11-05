@@ -10,14 +10,12 @@ Class PMS_Shortcodes {
 
         $shortcodes = array(
             'pms-register'         => __CLASS__ . '::register_form',
-            'pms-subscriptions'    => __CLASS__ . '::subscriptions_form',
+            'pms-new-subscription' => __CLASS__ . '::new_subscription_form',
             'pms-account'          => __CLASS__ . '::member_account',
             'pms-edit-profile'     => __CLASS__ . '::edit_profile_form',
             'pms-login'            => __CLASS__ . '::login_form',
-            'pms-logout'           => __CLASS__ . '::logout_form',
             'pms-recover-password' => __CLASS__ . '::recover_password_form',
-            'pms-restrict'         => __CLASS__ . '::restrict_content',
-            'pms-payment-history'  => __CLASS__ . '::payment_history'
+            'pms-restrict'         => __CLASS__ . '::restrict_content'
         );
 
         foreach( $shortcodes as $shortcode_tag => $shortcode_func ) {
@@ -45,19 +43,21 @@ Class PMS_Shortcodes {
      */
     public static function register_form( $atts ) {
 
-        $atts = shortcode_atts( array(
-            'subscription_plans' => array(),
-            'plans_position'     => 'bottom',
-            'selected'           => ''
-        ), $atts );
-
         /*
          * Sanitize attributes
          */
-        if( ! empty( $atts['subscription_plans'] ) )
+        if( isset( $atts['subscription_plans'] ) )
             $atts['subscription_plans'] = array_map( 'trim', explode(',', $atts['subscription_plans'] ) );
-        
-        if ( ( ! empty($atts['subscription_plans']) ) && ( strtolower( $atts['subscription_plans'][0] ) == 'none' ) )
+        else
+            $atts['subscription_plans'] = array();
+
+        if( isset( $atts['plans_position'] ) )
+            ( empty( $atts['plans_position'] ) ? $atts['plans_position'] = 'bottom' : trim( $atts['plans_position'] ) );
+        else
+            $atts['plans_position'] = 'bottom';
+
+
+        if ( ( !empty($atts['subscription_plans']) ) && ( strtolower( $atts['subscription_plans'][0] ) == 'none' ) )
             pms_errors()->remove('subscription_plans');
 
         /*
@@ -93,7 +93,7 @@ Class PMS_Shortcodes {
                 echo '<p>' . __( 'Only an administrator can add new users.', 'paid-member-subscriptions' ) . '</p>';
 
                 if( current_user_can( apply_filters( 'pms_register_form_display_current_user_capability', 'create_users' ) ) ) {
-                    include 'views/shortcodes/view-shortcode-register-form.php';
+                    include_once 'views/shortcodes/view-shortcode-register-form.php';
                 }
 
             } else {
@@ -110,7 +110,7 @@ Class PMS_Shortcodes {
             } else {
 
                 if( !pms_success()->get_message( 'subscription_plans' ) )
-                    include 'views/shortcodes/view-shortcode-register-form.php';
+                    include_once 'views/shortcodes/view-shortcode-register-form.php';
 
             }
 
@@ -126,24 +126,22 @@ Class PMS_Shortcodes {
 
 
     /*
-     * Shortcode to output subscription plans form and allow users to subscribe to new subscriptions
+     * Shortcode to allow users to subscribe to new subscriptions plans
      *
      */
-    public static function subscriptions_form( $atts ) {
-
-        $atts = shortcode_atts( array(
-            'subscription_plans' => array(),
-            'exclude'            => array(),
-            'selected'           => ''
-        ), $atts );
+    public static function new_subscription_form( $atts ) {
 
         /*
          * Sanitize attributes
          */
-        if( ! empty( $atts['subscription_plans'] ) )
+        if( isset( $atts['subscription_plans'] ) )
             $atts['subscription_plans'] = array_map( 'trim', explode(',', $atts['subscription_plans'] ) );
-        
-        // Start catching the contents of the subscriptions form
+        else
+            $atts['subscription_plans'] = array();
+
+        $atts['exclude'] = array();
+
+        // Start catching the contents of the new subscription form
         ob_start();
 
         if( is_user_logged_in() ) {
@@ -158,18 +156,18 @@ Class PMS_Shortcodes {
 
             if( $member->is_member() ) {
 
-                echo apply_filters( 'pms_subscriptions_form_already_a_member', do_shortcode( '[pms-account show_edit_profile="no"]' ), $atts, $member );
+                echo apply_filters( 'pms_new_subscription_form_already_a_member', do_shortcode( '[pms-account show_edit_profile="no"]' ), $atts, $member );
 
             } else {
 
-                include 'views/shortcodes/view-shortcode-new-subscription-form.php';
+                include_once 'views/shortcodes/view-shortcode-new-subscription-form.php';
 
             }
 
 
         } else {
 
-            echo apply_filters( 'pms_subscriptions_form_not_logged_in_message', __( 'Only registered users can see this information.', 'paid-member-subscriptions' ) );
+            echo apply_filters( 'pms_new_subscription_form_not_logged_in_message', __( 'Only registered users can see this information.', 'paid-member-subscriptions' ) );
 
         }
 
@@ -193,11 +191,6 @@ Class PMS_Shortcodes {
      */
     public static function member_account( $atts ) {
 
-        $atts = shortcode_atts( array(
-            'show_edit_profile' => 'yes',
-            'login_url'         => ''
-        ), $atts );
-
         // Get atts and set them
         if( !empty( $atts['show_edit_profile'] ) && $atts['show_edit_profile'] == 'no' )
             $atts['show_edit_profile'] = false;
@@ -211,12 +204,12 @@ Class PMS_Shortcodes {
         // If no user is found display a message and return
         if( $user_id === 0 ) {
 
-            if ( ! empty($atts['login_url']) ) {
+            if ( !empty($atts['login_url']) ) {
                 $atts['login_url'] = pms_add_missing_http( $atts['login_url'] );
-                return apply_filters( 'pms_member_account_not_logged_in', '<p>' . __( 'You must be logged in to view this information.', 'paid-member-subscriptions' ) . ' <a href="' . $atts["login_url"] . '">' . __( 'Log in', 'paid-member-subscriptions' ) . '</a></p>', $atts );
+                return apply_filters('pms_member_account_not_logged_in', '<p>' . sprintf( __('You must be logged in to view this information. %1$sLog in%2$s', 'paid-member-subscriptions'), '<a href="'.$atts["login_url"].'">' , '</a>') . '</p>', $atts);
             }
             else
-                return apply_filters( 'pms_member_account_not_logged_in', '<p>' . __( 'You must be logged in to view this information.', 'paid-member-subscriptions' ) . '</p>' , $atts );
+                return apply_filters( 'pms_member_account_not_logged_in', '<p>' . __( 'You must be logged in to view this information.', 'paid-member-subscriptions' ) . '</p>' , $atts);
 
         }
 
@@ -266,7 +259,7 @@ Class PMS_Shortcodes {
         // Start catching the contents of the register form
         ob_start();
 
-        include 'views/shortcodes/view-shortcode-edit-profile-form.php';
+        include_once 'views/shortcodes/view-shortcode-edit-profile-form.php';
 
         // Get the contents and clean the buffer
         $output = ob_get_contents();
@@ -277,28 +270,19 @@ Class PMS_Shortcodes {
     }
 
 
-    /**
+    /*
      * Front-end login form
      *
-     * @param array $atts       - these are the attributes the back-end user can set. Usable attributes are as follow:
+     * @param array $atts       - there are the attributes the back-end user can set. Usable attributes are as follow:
      *
-     *  - "redirect_url"         - a url where the logged in user should be redirected to. If this value is not set the user will be redirected to
+     * - "redirect_url"         - a url where the logged in user should be redirected to. If this value is not set the user will be redirected to
      *                          the current page
      * - "lostpassword_url"     - if lostpassword_url argument is set, give the lost password error link that value and place a "Lost your password?" link below the login form
      *
      * - "register_url"         - place a "Register" link below the login form
      *
-     * - "logout_redirect_url"  - a url where the user should be redirected to after logging out
-     *
      */
     public static function login_form( $atts ) {
-
-        $atts = shortcode_atts( array(
-            'redirect_url'        => '',
-            'register_url'        => '',
-            'lostpassword_url'    => '',
-            'logout_redirect_url' => pms_get_current_page_url()
-        ), $atts );
 
         $output = '';
 
@@ -306,9 +290,9 @@ Class PMS_Shortcodes {
 
             // Set up arguments for
             $args = array( 'echo' => false, 'form_id' => 'pms_login' );
-            ( ! empty($atts['redirect_url']) ? $args['redirect'] = pms_add_missing_http( $atts['redirect_url'] ) : '' );
-            ( ! empty($atts['register_url']) ? $args['register'] = pms_add_missing_http( $atts['register_url'] ) : '' );
-            ( ! empty($atts['lostpassword_url']) ? $args['lostpassword'] = pms_add_missing_http( $atts['lostpassword_url'] ) : '' );
+            ( !empty($atts['redirect_url']) ? $args['redirect'] = pms_add_missing_http( $atts['redirect_url'] ) : '' );
+            ( !empty($atts['register_url']) ? $args['register'] = pms_add_missing_http( $atts['register_url'] ) : '' );
+            ( !empty($atts['lostpassword_url']) ? $args['lostpassword'] = pms_add_missing_http( $atts['lostpassword_url'] ) : '' );
 
             // Get login error
             $login_error = ( isset( $_GET['login_error'] ) ? base64_decode( $_GET['login_error'] ) : '' );
@@ -326,10 +310,9 @@ Class PMS_Shortcodes {
 
             $user = get_userdata( get_current_user_id() );
 
-            $redirect_url = apply_filters( 'pms_login_form_logout_redirect_url', $atts['logout_redirect_url'] );
-            $logout_url   = '<a href="' . wp_logout_url( $redirect_url ) . '" title="' . __( 'Log out of this account', 'paid-member-subscriptions' ) . '">' . __( 'Log out', 'paid-member-subscriptions' ) . '</a>';
+            $logout_url = '<a href="' . wp_logout_url( pms_get_current_page_url() ) . '" title="' . __( 'Log out of this account', 'paid-member-subscriptions' ) . '">' . __( 'Log out', 'paid-member-subscriptions' ) . '</a>';
 
-            $output .= apply_filters( 'pms_login_form_logged_in_message', '<p class="pms-alert">' . sprintf( __( 'You are currently logged in as %s.', 'paid-member-subscriptions' ), $user->display_name ) . ' ' . $logout_url . '</p>', $user->ID, $user->display_name );
+            $output .= apply_filters( 'pms_login_form_logged_in_message', '<p class="pms-alert">' . sprintf( __( 'You are currently logged in as %1$s. %2$s', 'paid-member-subscriptions' ), $user->display_name, $logout_url ) . '</p>', $user->ID, $user->display_name );
 
         }
 
@@ -362,56 +345,12 @@ Class PMS_Shortcodes {
 
 
     /**
-     * Front-end logout link
-     *
-     * @param array $atts - these are the attributes the back-end user can set. Usable attributes are as follow: 
-     *
-     *  - "text"                 - the text to be displayed to the loggedin user
-     *  - "link_text"            - logout link custom text
-     *  - "redirect_url"         - a url where the logged in user should be redirected to. If this value is not set the user will be redirected to
-     *                          the current page
-     */
-    public static function logout_form( $atts ) {
-
-        if( !is_user_logged_in() )
-            return;
-
-        $atts = shortcode_atts( array(
-            'text'         => sprintf( __( 'You are currently logged in as %s.', 'paid-member-subscriptions' ), '{{meta_user_name}}' ),
-            'link_text'    => __( 'Log out.', 'paid-member-subscriptions' ),
-            'redirect_url' => pms_get_current_page_url()
-        ), $atts );
-
-        // Get current user data so that we can change the meta-tags
-        $current_user     = get_userdata( get_current_user_id() );
-
-        // Change the meta-tags into the correct user data
-        $meta_tags        = apply_filters( 'pms_front_end_logout_meta_tags', array( '{{meta_user_name}}', '{{meta_first_name}}', '{{meta_last_name}}', '{{meta_display_name}}' ) );
-        $meta_tags_values = apply_filters( 'pms_front_end_logout_meta_tags_values', array( $current_user->user_login, $current_user->first_name, $current_user->last_name, $current_user->display_name ) );
-
-        $text             = esc_attr( apply_filters( 'pms_front_end_logout_text', str_replace( $meta_tags, $meta_tags_values, $atts['text'] ), $current_user ) );
-
-        // Compose the logout link
-        $redirect_url     = apply_filters( 'pms_logout_redirect_url', $atts['redirect_url'] );
-        $logout_link      = '<a class="pms-logout-url" href="' . wp_logout_url( $redirect_url ) . '">' . esc_attr( $atts['link_text'] ) . '</a>';
-
-        return '<p class="pms-front-end-logout">' . '<span>' . $text . '</span>' . ' ' . $logout_link . '</p>';
-
-    }
-
-
-    /**
      * Recover Password shortcode
      * @param $atts shortcode attributes
-     *
-     * - "redirect_url"         - a url where the user should be redirected to after successful password reset. If this value is not set the user will no redirect.
      *
      */
     public static function recover_password_form( $atts ){
 
-        $atts = shortcode_atts( array(
-            'redirect_url' => ''
-        ), $atts );
 
         // If entered username or email is valid, display a message to the user and email confirmation link
         if( isset( $_POST['pms_username_email'] ) && count( pms_errors()->get_error_codes() ) == 0 ) {
@@ -427,27 +366,16 @@ Class PMS_Shortcodes {
 
         } else {
 
-            if ( !empty($_GET['loginName']) && !empty($_GET['key']) ) {
+            if ( isset($_GET['loginName']) && isset($_GET['key']) ) {
                 // The user clicked the email confirmation link
-                if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) && ( count( pms_errors()->get_error_codes() ) == 0 )) {
-
+                if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) && ( count( pms_errors()->get_error_codes() ) == 0 ))
                     // The new password form was submitted with no errors
-                    echo(apply_filters('pms_recover_password_form_password_changed_message', '<p>' . __('Your password was successfully changed!', 'paid-member-subscriptions') . '</p>'));
-
-                    if ( ! empty($atts['redirect_url']) ) {// "redirect_url" shortcode parameter is set
-                        $redirect_url = pms_add_missing_http( $atts['redirect_url'] );
-
-                        $redirect_message = apply_filters( 'pms_recover_pass_redirect_message', __('You will soon be redirected automatically.', 'paid-member-subscriptions') );
-                        echo '<p class="pms_redirect_message">'. $redirect_message . '</p>' . '<meta http-equiv="Refresh" content="3;url=' . $redirect_url . '" />';
-                    }
-
-                }
-
+                    echo( apply_filters ('pms_recover_password_form_password_changed_message', '<p>' .  __( 'Your password was successfully changed!', 'paid-member-subscriptions' ) . '</p>') );
                 else{
                     $user = get_user_by('login', $_GET['loginName']);
                     if ( is_object($user) && ($user->user_activation_key == $_GET['key']) )
                         // Display the new password form
-                        include 'views/shortcodes/view-shortcode-new-password-form.php';
+                        include_once 'views/shortcodes/view-shortcode-new-password-form.php';
                     else
                         // Confirmation link has expired or activation key invalid
                         echo( apply_filters ('pms_recover_password_form_invalid_key_message', '<p>' .  __( 'The confirmation link has expired. Invalid key.', 'paid-member-subscriptions' ) . '</p>') );
@@ -456,7 +384,7 @@ Class PMS_Shortcodes {
             }
             else
                 // display the standard recover password form
-                include 'views/shortcodes/view-shortcode-recover-password-form.php';
+                include_once 'views/shortcodes/view-shortcode-recover-password-form.php';
 
         }
 
@@ -470,44 +398,18 @@ Class PMS_Shortcodes {
      *   - messsage: the message that will be displayed instead of the content
      */
     public static function restrict_content( $atts, $content = null ){
-        
          $args = shortcode_atts( array(
-             'subscription_plans' => array(),
-             'display_to'         => '',
-             'message'            => ''
-         ), $atts );
-
-        // Message to replace the content of checks do not match
-        if( ! empty( $args['message'] ) )
-            $message = '<p>' . $args['message'] . '</p>';
-
-        else {
-            $type    = ( is_user_logged_in() ? 'non_members' : 'logged_out' );
-            $message = wpautop( pms_get_restriction_content_message( $type ) );
-        }
-        
-        /**
-         * Filter the message
-         *
-         * @param string $message   - the current message, whether it is the default one from the settings or
-         *                            the one set in the shortcode attributes
-         * @param array  $args      - the shortcode attributes
-         *
-         */
-        $message = apply_filters( 'pms_restrict_content_message', $message, $args );
-
+            'subscription_plans' => array(),
+            'message' => __( 'You do not have permission to view this content', 'paid-member-subscriptions' )
+        ), $atts );
 
         if( is_user_logged_in() ) {
-
-            // Show for administrators
-            if( current_user_can( 'manage_options' ) )
+            /* show for adminstrators */
+            if( current_user_can( 'manage_options' ) ){
                 return do_shortcode( $content );
+            }
 
-            if( $args['display_to'] == 'not_logged_in' )
-                return $message;
-
-
-            if( !empty( $args['subscription_plans'] ) ) {
+            if( !empty( $args['subscription_plans'] ) ){
                 $subscription_plans = array_map('trim', explode( ',', $args['subscription_plans'] ) );
                 $member = pms_get_member( get_current_user_id() );
                 $member_subscriptions = array();
@@ -523,49 +425,15 @@ Class PMS_Shortcodes {
                         return do_shortcode( $content );
                     }
                     else{
-                        return $message;
+                        return $args['message'];
                     }
                 }
             }
             else
                 return do_shortcode( $content );
-        } else {
-
-            if( $args['display_to'] == 'not_logged_in' )
-                return do_shortcode( $content );
-            else
-                return $message;
-
         }
-
-    }
-
-
-    /*
-     * Displays the user's payments in a table
-     *
-     */
-    public static function payment_history( $atts, $content = null ) {
-
-        $args = shortcode_atts( array(
-            'number_per_page' => 10
-        ), $atts );
-
-        $user_id = pms_get_current_user_id();
-
-        if( $user_id == 0 )
-            return '';
-
-        // Start output buffering
-        ob_start();
-
-        include 'views/shortcodes/view-shortcode-payment-history.php';
-
-        $output = ob_get_contents();
-        ob_end_clean();
-
-        return $output;
-
+        else
+            return $args['message'];
     }
 
 }

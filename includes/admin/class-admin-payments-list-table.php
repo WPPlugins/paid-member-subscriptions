@@ -12,38 +12,11 @@ if( ! class_exists( 'WP_List_Table' ) ) {
  */
 Class PMS_Payments_List_Table extends WP_List_Table {
 
-    /**
-     * Payments per page
-     *
-     * @access public
-     * @var int
-     */
     public $items_per_page;
 
-    /**
-     * Payments table data
-     *
-     * @access public
-     * @var array
-     */
     public $data;
 
-    /**
-     * Payments table views count
-     *
-     * @access public
-     * @var array
-     */
     public $views_count = array();
-
-    /**
-     * The total number of items
-     *
-     * @access private
-     * @var int
-     *
-     */
-    private $total_items;
 
     /*
      * Constructor function
@@ -57,6 +30,9 @@ Class PMS_Payments_List_Table extends WP_List_Table {
             'ajax'      => false
         ));
 
+        // Set table data
+        $this->set_table_data();
+
         // Set items per page
         $items_per_page = get_user_meta( get_current_user_id(), 'pms_payments_per_page', true );
 
@@ -67,9 +43,6 @@ Class PMS_Payments_List_Table extends WP_List_Table {
         }
 
         $this->items_per_page = $items_per_page;
-
-        // Set table data
-        $this->set_table_data();
 
     }
 
@@ -138,8 +111,7 @@ Class PMS_Payments_List_Table extends WP_List_Table {
         return apply_filters( 'pms_payments_list_table_get_views', array(
             'all'       => '<a href="' . remove_query_arg( array( 'pms-view', 'paged' ) ) . '" ' . ( !isset( $_GET['pms-view'] ) ? 'class="current"' : '' ) . '>All <span class="count">(' . ( isset( $this->views_count['all'] ) ? $this->views_count['all'] : '' ) . ')</span></a>',
             'completed' => '<a href="' . add_query_arg( array( 'pms-view' => 'completed', 'paged' => 1 ) ) . '" ' . ( isset( $_GET['pms-view'] ) &&$_GET['pms-view'] == 'completed' ? 'class="current"' : '' ) . '>Completed <span class="count">(' . ( isset( $this->views_count['completed'] ) ? $this->views_count['completed'] : '' ) . ')</span></a>',
-            'pending'   => '<a href="' . add_query_arg( array( 'pms-view' => 'pending', 'paged' => 1 ) ) . '" ' . ( isset( $_GET['pms-view'] ) &&$_GET['pms-view'] == 'pending' ? 'class="current"' : '' ) . '>Pending <span class="count">(' . ( isset( $this->views_count['pending'] ) ? $this->views_count['pending'] : '' ) . ')</span></a>',
-            'refunded'  => '<a href="' . add_query_arg( array( 'pms-view' => 'refunded', 'paged' => 1 ) ) . '" ' . ( isset( $_GET['pms-view'] ) &&$_GET['pms-view'] == 'refunded' ? 'class="current"' : '' ) . '>Refunded <span class="count">(' . ( isset( $this->views_count['refunded'] ) ? $this->views_count['refunded'] : '' ) . ')</span></a>'
+            'pending'   => '<a href="' . add_query_arg( array( 'pms-view' => 'pending', 'paged' => 1 ) ) . '" ' . ( isset( $_GET['pms-view'] ) &&$_GET['pms-view'] == 'pending' ? 'class="current"' : '' ) . '>Pending <span class="count">(' . ( isset( $this->views_count['pending'] ) ? $this->views_count['pending'] : '' ) . ')</span></a>'
         ));
 
     }
@@ -154,56 +126,35 @@ Class PMS_Payments_List_Table extends WP_List_Table {
     public function set_table_data() {
 
         $data = array();
+
         $args = array();
 
-        $selected_view = ( isset( $_GET['pms-view'] ) ? sanitize_text_field( $_GET['pms-view'] ) : '' );
-        $paged         = ( isset( $_GET['paged'] )    ? (int)$_GET['paged'] : 1 );
-
-        /**
-         * Set payments arguments
-         *
-         */
-        $args['number'] = $this->items_per_page;
-        $args['offset'] = ( $paged - 1 ) * $this->items_per_page;
-        $args['status'] = $selected_view;
-
+        // If it's a search query send search parameter through $args
         if ( !empty($_REQUEST['s']) ) {
-            $args['search'] = $_REQUEST['s'];
+            $args = array(
+                'order'                => 'ASC',
+                'orderby'              => '',
+                'search'               => $_REQUEST['s']
+            );
         }
 
-        /**
-         * Get payments
-         *
-         */
-        $payments = pms_get_payments( $args );
+        // Get the payments
+        $payments = pms_get_payments($args);
 
-
-        /**
-         * Set views count for each view ( a.k.a payment status )
-         *
-         */
+        // Set views count array to 0, we use this to display the count
+        // next to the views links (all, active, expired, etc)
         $views = $this->get_views();
-
-        $args = array();
-
-        if ( !empty($_REQUEST['s']) ) {
-            $args['search'] = $_REQUEST['s'];
-        }
-
         foreach( $views as $view_slug => $view_link) {
-
-            $args['status'] = ( $view_slug != 'all' ? $view_slug : '' );
-
-            $this->views_count[$view_slug] = pms_get_payments_count( $args );
-
+            $this->views_count[$view_slug] = 0;
         }
 
+        $selected_view = ( isset( $_GET['pms-view'] ) ? trim( $_GET['pms-view'] ) : '' );
 
-        /**
-         * Set data array
-         *
-         */
-        foreach( $payments as $payment ) {
+        foreach(  $payments as $payment ) {
+
+            // Increment the number of items for each status and for the total
+            $this->views_count[ $payment->status ]++;
+            $this->views_count['all']++;
 
             if( !empty($selected_view) && $payment->status != $selected_view )
                 continue;
@@ -215,37 +166,24 @@ Class PMS_Payments_List_Table extends WP_List_Table {
             else
                 $username = __( 'User no longer exists', 'paid-member-subscriptions' );
 
-            $data[] = apply_filters( 'pms_payments_list_table_entry_data', array(
+            $data[] = array(
                 'id'            => $payment->id,
                 'username'      => $username,
                 'subscription'  => $payment->subscription_id,
                 'amount'        => $payment->amount,
-                'date'          => date( 'F d, Y H:i:s', strtotime( $payment->date ) + ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) ),
+                'date'          => date( 'F d, Y H:i:s', strtotime($payment->date) ),
                 'type'          => pms_get_payment_type_name( $payment->type ),
                 'transaction_id'=> $payment->transaction_id,
                 'status'        => $payment->status,
-                'discount_code' => $payment->discount_code
-            ), $payment );
+            );
         }
 
-
-        /**
-         * Set all items
-         *
-         */
-        $this->total_items = $this->views_count[ ( !empty( $selected_view ) ? $selected_view : 'all' ) ];
-
-
-        /**
-         * Set table data
-         *
-         */
         $this->data = $data;
 
     }
 
 
-    /**
+    /*
      * Populates the items for the table
      *
      * @param array $item           - data for the current row
@@ -261,17 +199,58 @@ Class PMS_Payments_List_Table extends WP_List_Table {
 
         $this->_column_headers = array( $columns, $hidden_columns, $sortable );
 
+        $data = $this->data;
+        usort( $data, array( $this, 'sort_data' ) );
+
+        $paged = ( isset( $_GET['paged'] ) ? $_GET['paged'] : 1 );
+
         $this->set_pagination_args( array(
-            'total_items' => $this->total_items,
+            'total_items' => count( $data ),
             'per_page'    => $this->items_per_page
         ));
 
-        $this->items = $this->data;
+        $data = array_slice( $data, $this->items_per_page * ( $paged-1 ), $this->items_per_page );
+
+        $this->items = $data;
 
     }
 
 
-    /**
+    /*
+     * Sorts the data by the variables in GET
+     *
+     */
+    public function sort_data( $a, $b ) {
+
+        // Set defaults
+        $orderby = 'id';
+        $order = 'desc';
+
+        // If orderby is set, use this as the sort column
+        if(!empty($_GET['orderby']))
+        {
+            $orderby = $_GET['orderby'];
+        }
+
+        // If order is set use this as the order
+        if(!empty($_GET['order']))
+        {
+            $order = $_GET['order'];
+        }
+
+        $result = strnatcmp( $a[$orderby], $b[$orderby] );
+
+        if($order === 'asc')
+        {
+            return $result;
+        }
+
+        return -$result;
+
+    }
+
+
+    /*
      * Return data that will be displayed in each column
      *
      * @param array $item           - data for the current row
@@ -282,40 +261,12 @@ Class PMS_Payments_List_Table extends WP_List_Table {
      */
     public function column_default( $item, $column_name ) {
 
-        return !empty( $item[ $column_name ] ) ? $item[ $column_name ] : '-';
+        return $item[ $column_name ];
 
     }
 
 
-    /**
-     * Return data that will be displayed in the username column
-     *
-     * @param array $item   - data of the current row
-     *
-     * @return string
-     *
-     */
-    public function column_username( $item ) {
-
-        // Add row actions
-        $actions = array();
-
-        // Edit payment row action
-        $actions['edit'] = '<a href="' . add_query_arg( array( 'pms-action' => 'edit_payment', 'payment_id' => $item['id'] ) ) . '">' . __( 'Edit Payment', 'paid-member-subscriptions' ) . '</a>';
-
-        // Delete row action
-        $actions['delete'] = '<a onclick="return confirm( \'' . __( "Are you sure you want to delete this Payment?", "paid-member-subscriptions" ) . ' \' )" href="' . wp_nonce_url( add_query_arg( array( 'pms-action' => 'delete_payment', 'payment_id' => $item['id'] ) ), 'pms_payment_nonce' ) . '">' . __( 'Delete', 'paid-member-subscriptions' ) . '</a>';
-
-        $output = $item['username'];
-
-        $output .= $this->row_actions( $actions );
-
-        return $output;
-
-    }
-
-
-    /**
+    /*
      * Return data that will be displayed in the subscriptions column
      *
      * @param array $item   - data of the current row
@@ -333,7 +284,7 @@ Class PMS_Payments_List_Table extends WP_List_Table {
     }
 
 
-    /**
+    /*
      * Return data that will be displayed in the status column
      *
      * @param array $item   - data of the current row
@@ -354,46 +305,7 @@ Class PMS_Payments_List_Table extends WP_List_Table {
     }
 
 
-    /**
-     * Return data that will be displayed in the amount column
-     *
-     * @param array $item   - data of the current row
-     *
-     * @return string
-     *
-     */
-    public function column_amount( $item ) {
-
-        // Get currency symbol to display next to amount
-        $currency_symbol = '';
-        if ( get_option('pms_settings') ) {
-
-            $settings = get_option('pms_settings');
-            if ( ( function_exists('pms_get_currency_symbol') ) && isset( $settings['payments']['currency'] ) )
-                $currency_symbol = pms_get_currency_symbol( $settings['payments']['currency'] );
-        }
-
-        // Check if discount code was used for this payment
-        if ( !empty($item['discount_code']) ) {
-            $output = '<span class="pms-has-bubble">';
-
-            $output .= $item['amount'] . $currency_symbol . '<span class="pms-discount-dot"> % </span>';
-
-            $output .= '<div class="pms-bubble">';
-            $output .= '<div><span class="alignleft">' . __('Discount code', 'paid-member-subscriptions') . '</span><span class="alignright">' . $item['discount_code'] . '</span></div>';
-            $output .= '</div>';
-
-            $output .= '</span>';
-
-            return $output;
-        }
-        else
-            return $item['amount'] . $currency_symbol;
-
-    }
-
-
-    /**
+    /*
      * Display if no items are found
      *
      */

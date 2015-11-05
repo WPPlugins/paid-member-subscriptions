@@ -2,43 +2,29 @@
 
 Class PMS_Meta_Box {
 
-    /**
-     * Meta box id
-     *
-     * @access public
-     * @var string
+    /*
+     * Meta id of the box
      */
     public $id;
 
-    /**
+    /*
      * Meta box title
-     *
-     * @access public
-     * @var string
      */
     public $title;
 
-    /**
+    /*
      * Post type to assign
-     *
-     * @access public
-     * @var string
      */
     public $post_type;
 
-    /**
-     * Meta box position
-     *
-     * @access public
-     * @var string
+    /*
+     * Context, position of the meta box
      */
     public $context;
 
-    /**
-     * Meta fields keys and a set of default values
+    /*
+     * Array with the meta fields keys and a set of default values
      *
-     * @access public
-     * @var array
      */
     public $meta_default_values = array();
 
@@ -57,12 +43,7 @@ Class PMS_Meta_Box {
 
         add_action( 'add_meta_boxes' , array( $this, 'remove_meta_boxes' ) );
         add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
-
-        // Save posts, pages and custom post types
-        add_action( 'save_post', array( $this, 'save_meta_box' ), 10, 2 );
-
-        // Save attachments, which are handled different in the WP core
-        add_action( 'attachment_updated', array( $this, 'save_meta_box' ), 10, 2 );
+        add_action( 'save_post', array( $this, 'save_meta_box' ) );
 
         // Enqueue scripts
         if( is_admin() )
@@ -77,10 +58,7 @@ Class PMS_Meta_Box {
      */
     public function remove_meta_boxes() {
 
-        $removable_meta_boxes_post_types = array( 'pms-subscription' );
-
-        if( in_array( $this->post_type, $removable_meta_boxes_post_types ) )
-            remove_meta_box('slugdiv', $this->post_type, 'normal');
+        remove_meta_box('slugdiv', $this->post_type, 'normal');
 
     }
 
@@ -136,7 +114,7 @@ Class PMS_Meta_Box {
      * Method that saves the meta box data
      *
      */
-    public function save_meta_box( $post_id, $post ) {
+    public function save_meta_box( $post_id ) {
 
         /*
          * Must verify nonce
@@ -147,7 +125,7 @@ Class PMS_Meta_Box {
             return $post_id;
 
 
-        do_action( 'pms_save_meta_box_' . $this->post_type, $post_id, $post );
+        do_action( 'pms_save_meta_box_' . $this->post_type, $post_id );
 
     }
 

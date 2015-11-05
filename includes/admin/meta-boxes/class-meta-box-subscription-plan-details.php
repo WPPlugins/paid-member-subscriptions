@@ -43,7 +43,7 @@ Class PMS_Meta_Box_Subscription_Details extends PMS_Meta_Box {
 
         // Update subscription plan description post meta
         if( isset( $_POST['pms_subscription_plan_description'] ) )
-            update_post_meta( $post_id, 'pms_subscription_plan_description', sanitize_text_field( $_POST['pms_subscription_plan_description'] ) );
+            update_post_meta( $post_id, 'pms_subscription_plan_description', $_POST['pms_subscription_plan_description'] );
 
         // Update price post meta
         if( isset( $_POST['pms_subscription_plan_price'] ) ) {
@@ -60,10 +60,9 @@ Class PMS_Meta_Box_Subscription_Details extends PMS_Meta_Box {
 
         // Update status post meta
         if( isset( $_POST['pms_subscription_plan_status'] ) ) {
+            update_post_meta($post_id, 'pms_subscription_plan_status', $_POST['pms_subscription_plan_status']);
 
-            update_post_meta($post_id, 'pms_subscription_plan_status', sanitize_text_field( $_POST['pms_subscription_plan_status'] ) );
-
-            $status = sanitize_text_field( $_POST['pms_subscription_plan_status'] );
+            $status = $_POST['pms_subscription_plan_status'];
 
             if ( ! wp_is_post_revision( $post_id ) ){
 
@@ -72,7 +71,7 @@ Class PMS_Meta_Box_Subscription_Details extends PMS_Meta_Box {
 
                 // Change the post status as the discount status
                 $post = array(
-                    'ID'            => $post_id,
+                    'ID'           => $post_id,
                     'post_status'   => $status,
                 );
                 wp_update_post( $post );
@@ -98,7 +97,7 @@ Class PMS_Meta_Box_Subscription_Details extends PMS_Meta_Box {
 
 
         if( isset( $_POST['pms_subscription_plan_duration_unit'] ) )
-            update_post_meta( $post_id, 'pms_subscription_plan_duration_unit', sanitize_text_field( $_POST['pms_subscription_plan_duration_unit'] ) );
+            update_post_meta( $post_id, 'pms_subscription_plan_duration_unit', $_POST['pms_subscription_plan_duration_unit'] );
 
 
         // Update the user role
@@ -106,8 +105,8 @@ Class PMS_Meta_Box_Subscription_Details extends PMS_Meta_Box {
 
             $current_role = get_post_meta( $post_id, 'pms_subscription_plan_user_role', true );
 
-            $new_role   = sanitize_text_field( $_POST['pms_subscription_plan_user_role'] );
-            $post_title = sanitize_text_field( $_POST['post_title'] );
+            $new_role   = trim( $_POST['pms_subscription_plan_user_role'] );
+            $post_title = trim( $_POST['post_title'] );
 
             // Create a new user role based on subscription plan
             if( $new_role == 'create-new' ) {

@@ -12,28 +12,10 @@ if( ! class_exists( 'WP_List_Table' ) ) {
  */
 Class PMS_Members_List_Table extends WP_List_Table {
 
-    /**
-     * Members per page
-     *
-     * @access public
-     * @var int
-     */
     public $items_per_page;
 
-    /**
-     * Members table data
-     *
-     * @access public
-     * @var array
-     */
     public $data;
 
-    /**
-     * Members table views count
-     *
-     * @access public
-     * @var array
-     */
     public $views_count = array();
 
     /*
@@ -80,7 +62,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
             'subscriptions'     => __( 'Subscribed to', 'paid-member-subscriptions' )
         );
 
-        return apply_filters( 'pms_members_list_table_columns', $columns );
+        return $columns;
 
     }
 
@@ -133,62 +115,6 @@ Class PMS_Members_List_Table extends WP_List_Table {
 
 
     /*
-     * Overwrite parent display tablenav to avoid WP's default nonce for bulk actions
-     *
-     * @param string @which     - which side of the table ( top or bottom )
-     *
-     */
-    protected function display_tablenav( $which ) {
-
-        echo '<div class="tablenav ' . esc_attr( $which ) . '">';
-
-            $this->extra_tablenav( $which );
-            $this->pagination( $which );
-
-            echo '<br class="clear" />';
-        echo '</div>';
-
-    }
-
-
-    /*
-     * Method to add extra actions before and after the table
-     * Replaces parent method
-     *
-     * @param string @which     - which side of the table ( top or bottom )
-     *
-     */
-    public function extra_tablenav( $which ) {
-
-        if( $which == 'bottom' )
-            return;
-
-        echo '<div style="display: inline-block;">';
-
-            /*
-             * Add a custom select box to
-             *
-             */
-            $subscription_plans = pms_get_subscription_plans( false );
-            echo '<select name="pms-filter-subscription-plan">';
-                echo '<option value="">' . __( 'Filter by Subscription Plan...', 'paid-member-subscriptions' ) . '</option>';
-
-                foreach( $subscription_plans as $subscription_plan )
-                    echo '<option value="' . $subscription_plan->id . '" ' . ( !empty( $_GET['pms-filter-subscription-plan'] ) ? selected( $subscription_plan->id, $_GET['pms-filter-subscription-plan'], false ) : '' ) . '>' . $subscription_plan->name . '</option>';
-            echo '</select>';
-
-            /*
-             * Filter button
-             *
-             */
-            echo '<input class="button button-secondary" type="submit" value="' . __( 'Filter', 'paid-member-subscriptions' ) . '" />';
-
-        echo '</div>';
-
-    }
-
-
-    /*
      * Sets the table data
      *
      * @return array
@@ -212,11 +138,6 @@ Class PMS_Members_List_Table extends WP_List_Table {
             );
         }
 
-        // Set subscription plan if it exists
-        if( !empty( $_GET['pms-filter-subscription-plan'] ) ) {
-            $args['subscription_plan_id'] = (int)$_GET['pms-filter-subscription-plan'];
-        }
-
         // Get the members
         $members = pms_get_members($args);
 
@@ -228,7 +149,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
         }
 
         // Get the current view to filter results
-        $selected_view = ( isset( $_GET['pms-view'] ) ? sanitize_text_field( $_GET['pms-view'] ) : '' );
+        $selected_view = ( isset( $_GET['pms-view'] ) ? trim( $_GET['pms-view'] ) : '' );
 
         foreach( $members as $member ) {
 
@@ -253,13 +174,12 @@ Class PMS_Members_List_Table extends WP_List_Table {
             }
 
 
-            $data[] = apply_filters( 'pms_members_list_table_entry_data', array(
+            $data[] = array(
                 'user_id'           => $member->user_id,
                 'username'          => '<strong><a href="' . add_query_arg( array( 'pms-action' => 'edit_member', 'member_id' => $member->user_id ) ) . '">' . esc_attr( $member->username ) . '</a></strong>',
                 'email'             => $member->email,
                 'subscriptions'     => $member->subscriptions
-            ), $member );
-
+            );
         }
 
         $this->data = $data;
@@ -288,7 +208,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
         $data = $this->data;
         usort( $data, array( $this, 'sort_data' ) );
 
-        $paged = ( isset( $_GET['paged'] ) ? (int)$_GET['paged'] : 1 );
+        $paged = ( isset( $_GET['paged'] ) ? $_GET['paged'] : 1 );
 
         $this->set_pagination_args( array(
             'total_items' => count( $data ),
@@ -315,13 +235,13 @@ Class PMS_Members_List_Table extends WP_List_Table {
         // If orderby is set, use this as the sort column
         if(!empty($_GET['orderby']))
         {
-            $orderby = sanitize_text_field( $_GET['orderby'] );
+            $orderby = $_GET['orderby'];
         }
 
         // If order is set use this as the order
         if(!empty($_GET['order']))
         {
-            $order = sanitize_text_field( $_GET['order'] );
+            $order = $_GET['order'];
         }
 
         $result = strnatcmp( $a[$orderby], $b[$orderby] );
@@ -347,7 +267,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
      */
     public function column_default( $item, $column_name ) {
 
-        return !empty( $item[ $column_name ] ) ? $item[ $column_name ] : '';
+        return $item[ $column_name ];
 
     }
 
@@ -365,7 +285,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
         $actions = array();
 
         // Add an edit user action for each member
-        $actions['edit'] = '<a href="' . add_query_arg( array( 'pms-action' => 'edit_member', 'member_id' => $item['user_id'] ) ) . '">' . __( 'Edit Member', 'paid-member-subscriptions' ) . '</a>';
+        $actions['edit'] = '<a href="' . add_query_arg( array( 'pms-action' => 'edit_member', 'member_id' => $item['user_id'] ) ) . '">' . __( 'Edit', 'paid-member-subscriptions' ) . '</a>';
 
         // Return value saved for username and also the row actions
         return $item['username'] . $this->row_actions( $actions );
@@ -399,9 +319,9 @@ Class PMS_Members_List_Table extends WP_List_Table {
 
                     $statuses = pms_get_member_statuses();
 
-                    $output .= '<div><span class="alignleft">' . __( 'Start date', 'paid-member-subscriptions' ) . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['start_date'] ) . '</span></div>';
-                    $output .= '<div><span class="alignleft">' . __( 'Expiration date', 'paid-member-subscriptions' ) . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['expiration_date'] ) . '</span></div>';
-                    $output .= '<div><span class="alignleft">' . __( 'Status', 'paid-member-subscriptions' ) . '</span><span class="alignright">' . ( isset( $statuses[ $member_subscription['status'] ] ) ? $statuses[ $member_subscription['status'] ] : '' ) . '</span></div>';
+                    $output .= '<div><span class="alignleft">' . 'Start date' . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['start_date'] ) . '</span></div>';
+                    $output .= '<div><span class="alignleft">' . 'Expiration date' . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['expiration_date'] ) . '</span></div>';
+                    $output .= '<div><span class="alignleft">' . 'Status' . '</span><span class="alignright">' .( isset( $statuses[ $member_subscription['status'] ] ) ? $statuses[ $member_subscription['status'] ] : '' ) . '</span></div>';
 
                 $output .= '</div>';
 

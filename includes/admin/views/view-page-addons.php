@@ -28,21 +28,6 @@
 
     <div id="the-list">
 
-        <?php /* ?>
-        <div class="plugin-card pms-add-on pms-add-on-bundle">
-            <div class="plugin-card-top">
-                <a href="http://www.cozmoslabs.com/paid-member-subscriptions-add-ons/bundle/?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-bundle-button&utm_campaign=PMS" target="_blank">
-                    <img src="<?php echo PMS_PLUGIN_DIR_URL . 'assets/images/banner-add-on-bundle.png' ?>" />
-                </a>
-
-                <h3><?php _e( 'Add-Ons Bundle', 'paid-member-subscriptions' ) ?></h3>
-                <p><?php _e( 'Get all existing & future add-ons for just 139$ ( save 70% OFF regular price )', 'paid-member-subscriptions' ) ?></p>
-                <a href="http://www.cozmoslabs.com/paid-member-subscriptions-add-ons/bundle/?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-bundle-button&utm_campaign=PMS" target="_blank" class="button button-primary"><?php _e( 'View Bundle', 'paid-member-subscriptions' ) ?></a>
-
-            </div>
-        </div>
-        <?php */ ?>
-
         <?php
         $pms_add_ons = PMS_Submenu_Page_Addons::add_ons_get_remote_content();
         $pms_get_all_plugins = get_plugins();
@@ -80,26 +65,19 @@
                 echo '<div class="plugin-card pms-add-on">';
                 echo '<div class="plugin-card-top">';
 
-                echo '<a target="_blank" href="' . esc_attr( $pms_add_on['url'] ) . '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page&utm_campaign=PMS' . $version . '">';
-                    echo '<img src="' . esc_attr( $pms_add_on['thumbnail_url'] ) . '" />';
+                echo '<a target="_blank" href="' . $pms_add_on['url'] . '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page&utm_campaign=PMS' . $version . '">';
+                echo '<img src="' . $pms_add_on['thumbnail_url'] . '" />';
                 echo '</a>';
 
                 echo '<h3 class="pms-add-on-title">';
-                    echo '<a target="_blank" href="' . esc_attr( $pms_add_on['url'] ) . '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page&utm_campaign=PMS' . $version . '">';
-                        echo esc_html( $pms_add_on['name'] );
-                    echo '</a>';
+                echo '<a target="_blank" href="' . $pms_add_on['url'] . '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page&utm_campaign=PMS' . $version . '">';
+                echo $pms_add_on['name'];
+                echo '</a>';
                 echo '</h3>';
 
-                if( !( $pms_add_on['paid'] && $pms_add_on_exists ) ) {
-
-                    if( $pms_add_on['paid'] )
-                        $bundle_name = ( in_array( 'pro', $pms_add_on['product_version_type'] ) ? 'Pro' : 'Hobbyist' );
-                    else
-                        $bundle_name = 'Free';
-
-                    echo '<h3 class="pms-add-on-price">' . __( 'Available in: ', 'paid-member-subscriptions' ) . $bundle_name . ' ' . __( 'version', 'paid-member-subscriptions' ) . '</h3>';
-
-                } else {
+                if( !( $pms_add_on['paid'] && $pms_add_on_exists ) )
+                    echo '<h3 class="pms-add-on-price">' . $pms_add_on['price'] . '</h3>';
+                else {
                     $serial_number = get_option( $pms_add_on['slug'] . '_serial_number', '' );
                     $serial_status = get_option( 'pms_add_on_'. $pms_add_on['slug'] .'_serial_status', '');
                     $serial_status_class = '';
@@ -110,10 +88,10 @@
                         else
                             $serial_status_class = ' pms-error';
                     }
-                    echo '<div class="pms-add-on-serial-number-wrapper' . $serial_status_class . '"><input class="pms-add-on-serial-number'.$serial_status_class.'" type="password" value ="'. $serial_number .'" data-unique-name="'. $pms_add_on['unique_name'] .'" data-slug="'. $pms_add_on['slug'] .'" name="' . $pms_add_on['slug'] . '_serial_number" placeholder="' . __("Serial Number", 'paid-member-subscriptions') . '"/><span class="status-dot"></span><a href="#" class="button save-serial">' . __('Check', 'paid-member-subscriptions') . '</a></div>';
+                    echo '<div class="pms-add-on-serial-number-wrapper' . $serial_status_class . '"><input class="pms-add-on-serial-number'.$serial_status_class.'" type="text" value ="'. $serial_number .'" data-slug="'. $pms_add_on['slug'] .'" name="' . $pms_add_on['slug'] . '_serial_number" placeholder="' . __("Serial Number", 'paid-member-subscriptions') . '"/><span class="status-dot"></span><a href="#" class="button save-serial">' . __('Save', 'paid-member-subscriptions') . '</a></div>';
                 }
 
-                echo '<p class="pms-add-on-description">' . esc_html( $pms_add_on['description'] ) . '</p>';
+                echo '<p class="pms-add-on-description">' . $pms_add_on['description'] . '</p>';
 
                 echo '</div>';
 
@@ -135,11 +113,11 @@
 
                             // Display activate/deactivate buttons
                             if (!$pms_add_on_is_active) {
-                                echo '<a class="pms-add-on-activate right button button-secondary" href="' . esc_attr( $pms_add_on['plugin_file'] ) . '" data-nonce="' . $ajax_nonce . '">' . __('Activate', 'paid-member-subscriptions') . '</a>';
+                                echo '<a class="pms-add-on-activate right button button-secondary" href="' . $pms_add_on['plugin_file'] . '" data-nonce="' . $ajax_nonce . '">' . __('Activate', 'paid-member-subscriptions') . '</a>';
 
                                 // If add-on is network activated don't allow deactivation
                             } elseif (!$pms_add_on_is_network_active) {
-                                echo '<a class="pms-add-on-deactivate right button button-secondary" href="' . esc_attr( $pms_add_on['plugin_file'] ) . '" data-nonce="' . $ajax_nonce . '">' . __('Deactivate', 'paid-member-subscriptions') . '</a>';
+                                echo '<a class="pms-add-on-deactivate right button button-secondary" href="' . $pms_add_on['plugin_file'] . '" data-nonce="' . $ajax_nonce . '">' . __('Deactivate', 'paid-member-subscriptions') . '</a>';
                             }
 
                             // Display message to the user
@@ -149,16 +127,26 @@
                                 echo '<span class="dashicons dashicons-yes"></span><span class="pms-add-on-message">' . __('Add-On is <strong>active</strong>', 'paid-member-subscriptions') . '</span>';
                             }
 
-                            echo '<div class="spinner"></div>';
-
                         } else {
 
-                            $pms_paid_href_utm_text = '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-buy-button&utm_campaign=PMS' . $version;
+                            // If we're on a multisite don't add the wpp-add-on-download class to the button so we don't fire the js that
+                            // handles the in-page download
+                            if (is_multisite()) {
+                                ($pms_add_on['paid']) ? $pms_paid_link_class = 'button-primary' : $pms_paid_link_class = 'button-secondary';
+                                ($pms_add_on['paid']) ? $pms_paid_link_text = __('Buy Now', 'paid-member-subscriptions') : $pms_paid_link_text = __('Download Now', 'paid-member-subscriptions');
+                            } else {
+                                ($pms_add_on['paid']) ? $pms_paid_link_class = 'button-primary' : $pms_paid_link_class = 'button-secondary pms-add-on-download';
+                                ($pms_add_on['paid']) ? $pms_paid_link_text = __('Buy Now', 'paid-member-subscriptions') : $pms_paid_link_text = __('Install Now', 'paid-member-subscriptions');
+                            }
 
-                            echo '<a target="_blank" class="right button button-primary" href="' . esc_attr( $pms_add_on['url'] . $pms_paid_href_utm_text ) . '" data-add-on-slug="paid-member-subscriptions-' . esc_attr( $pms_add_on['slug'] ) . '" data-add-on-name="' . esc_attr( $pms_add_on['name'] ) . '" data-nonce="' . $ajax_nonce . '">' . __('Learn More', 'paid-member-subscriptions') . '</a>';
+                            ($pms_add_on['paid']) ? $pms_paid_href_utm_text = '?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-buy-button&utm_campaign=PMS' . $version : $pms_paid_href_utm_text = '&utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page&utm_campaign=PMS' . $version;
+
+                            echo '<a target="_blank" class="right button ' . $pms_paid_link_class . '" href="' . $pms_add_on['download_url'] . $pms_paid_href_utm_text . '" data-add-on-slug="paid-member-subscriptions-' . $pms_add_on['slug'] . '" data-add-on-name="' . $pms_add_on['name'] . '" data-nonce="' . $ajax_nonce . '">' . $pms_paid_link_text . '</a>';
                             echo '<span class="dashicons dashicons-yes"></span><span class="pms-add-on-message">' . __('Compatible with your version of Paid Member Subscriptions.', 'paid-member-subscriptions') . '</span>';
 
                         }
+
+                        echo '<div class="spinner"></div>';
 
                         // PB version type does not match
                     } else {

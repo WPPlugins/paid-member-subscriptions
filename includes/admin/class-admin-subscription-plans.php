@@ -7,12 +7,6 @@
  */
 Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
 
-    /**
-     * Custom post type instance
-     *
-     * @access private
-     * @var object
-     */
     private static $instance;
 
     /*
@@ -99,7 +93,7 @@ Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
             if( !isset( $_REQUEST['post_type'] ) || $_REQUEST['post_type'] != $this->post_type )
                 return;
 
-            $post_id      = (int)trim( $_REQUEST['post_id'] );
+            $post_id      = trim( $_REQUEST['post_id'] );
             $current_post = get_post( $post_id );
 
             // If this post doesn't have a parent do nothing
@@ -620,7 +614,7 @@ Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
         if( $pms_action == 'add_upgrade' ) {
 
             // Get new plan id and child id
-            $plan_id   = isset( $_GET['plan_id'] ) ? (int)$_GET['plan_id'] : '';
+            $plan_id = isset( $_GET['plan_id'] ) ? $_GET['plan_id'] : '';
             $parent_id = $post_id;
 
             // Get current plan parent id
@@ -632,7 +626,7 @@ Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
 
             // Get new plan id and parent id
             $plan_id    = $post_id;
-            $parent_id  = isset( $_GET['plan_id'] ) ? (int)$_GET['plan_id'] : '';
+            $parent_id  = isset( $_GET['plan_id'] ) ? $_GET['plan_id'] : '';
 
             $sibling = array(
                 'post_type' => 'pms-subscription',
@@ -678,12 +672,7 @@ Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
      * Method that sets the top parent id of each subscription plan as meta data
      *
      */
-    public function update_subscription_plan_top_parent( $post_id ) {
-
-        global $post_type;
-
-        if( $post_type != $this->post_type )
-            return;
+    public function update_subscription_plan_top_parent() {
 
         $subscription_plans = pms_get_subscription_plans( false );
 

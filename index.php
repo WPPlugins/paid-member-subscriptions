@@ -3,26 +3,26 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.4.8
+ * Version: 1.0.1
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
  * License: GPL2
- *
- * == Copyright ==
- * Copyright 2015 Cozmoslabs (www.cozmoslabs.com)
- * 
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
- * (at your option) any later version.
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- * You should have received a copy of the GNU General Public License
- * along with this program; if not, write to the Free Software
- * Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
+
+== Copyright ==
+Copyright 2015 Cozmoslabs (www.cozmoslabs.com)
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
 
@@ -43,12 +43,6 @@ Class Paid_Member_Subscriptions {
         // Define global constants
         $this->define_constants();
 
-        // Load plugin text domain
-        add_action( 'plugins_loaded', array( $this, 'load_text_domain' ) );
-
-        // Check if this is a newer version
-        add_action( 'plugins_loaded', array( $this, 'update_check' ) );
-
         // Include dependencies
         $this->include_dependencies();
 
@@ -62,10 +56,10 @@ Class Paid_Member_Subscriptions {
      * Method that gets executed on plugin activation
      *
      */
-    public function install( $network_activate = false ) {
+    public function install() {
 
         // Handle multi-site installation
-        if( function_exists( 'is_multisite' ) && is_multisite() && $network_activate ) {
+        if( function_exists( 'is_multisite' ) && is_multisite() ) {
 
             global $wpdb;
 
@@ -114,41 +108,6 @@ Class Paid_Member_Subscriptions {
     }
 
 
-    /*
-     * Loads plugin text domain
-     *
-     */
-    public function load_text_domain() {
-
-        $current_theme = wp_get_theme();
-
-        if( !empty( $current_theme->stylesheet ) && file_exists( get_theme_root() . '/' . $current_theme->stylesheet . '/local_pms_lang' ) )
-            load_plugin_textdomain( 'paid-member-subscriptions', false, plugin_basename( dirname( __FILE__ ) ) . '/../../themes/' . $current_theme->stylesheet . '/local_pms_lang' );
-        else
-            load_plugin_textdomain( 'paid-member-subscriptions', false, plugin_basename( dirname( __FILE__ ) ) . '/translations' );
-
-    }
-
-
-    /*
-     * Method that checks if the current version differs from the one saved in the db
-     *
-     */
-    public function update_check() {
-
-        $db_version = get_option( 'pms_version', '' );
-
-        if( PMS_VERSION != $db_version ) {
-
-            $this->create_tables();
-
-            do_action('pms_update_check');
-
-            update_option( 'pms_version', PMS_VERSION );
-        }
-
-    }
-
 
     /*
      * Function that schedules a hook to be executed daily (cron job)
@@ -183,8 +142,7 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-
-        define( 'PMS_VERSION', '1.4.8' );
+        define( 'PMS_VERSION', '1.0.0' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -211,9 +169,6 @@ Class Paid_Member_Subscriptions {
         if( !isset( $settings['payments']['active_pay_gates'] ) )
             $settings['payments']['active_pay_gates'][] = 'paypal_standard';
 
-        if( !isset( $settings['payments']['default_payment_gateway'] ) )
-            $settings['payments']['default_payment_gateway'] = 'paypal_standard';
-
         // Messages tab
         if( !isset( $settings['messages']['logged_out'] ) )
             $settings['messages']['logged_out'] = __( 'You must be logged in to view this content.', 'paid-member-subscriptions' );
@@ -233,7 +188,7 @@ Class Paid_Member_Subscriptions {
             }
         }
 
-        $mail_subjects = PMS_Emails::get_default_email_subjects();
+        $mail_subjects = PMS_Emails::get_email_subjects();
 
         if( !empty( $mail_subjects ) ) {
             foreach( $mail_subjects as $mail_slug => $subject ) {
@@ -244,7 +199,7 @@ Class Paid_Member_Subscriptions {
             }
         }
 
-        $mail_contents = PMS_Emails::get_default_email_content();
+        $mail_contents = PMS_Emails::get_email_content();
 
         if( !empty( $mail_contents ) ) {
             foreach( $mail_contents as $mail_slug => $content ) {
@@ -259,7 +214,6 @@ Class Paid_Member_Subscriptions {
         update_option( 'pms_settings', $settings );
 
     }
-
 
     /*
      * Function to include the files needed
@@ -379,12 +333,6 @@ Class Paid_Member_Subscriptions {
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-member-subscription-list-table.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-member-subscription-list-table.php';
 
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-member-payments-list-table.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-member-payments-list-table.php';
-
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-members-add-new-bulk-list-table.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-members-add-new-bulk-list-table.php';
-
         // Members admin page
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-members.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-members.php';
@@ -393,10 +341,6 @@ Class Paid_Member_Subscriptions {
         /*
          * Payments
          */
-
-        // Recent payments WP Dashboard meta-box
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/meta-boxes/class-meta-box-admin-dashboard-payments.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/meta-boxes/class-meta-box-admin-dashboard-payments.php';
 
         // Payment object class
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/class-payment.php' ) )
@@ -414,12 +358,6 @@ Class Paid_Member_Subscriptions {
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-payments.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-payments.php';
 
-        /*
-         * Reports
-         */
-
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-reports.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-reports.php';
 
         /*
          * Settings
@@ -445,39 +383,16 @@ Class Paid_Member_Subscriptions {
          * Payment gateways
          */
 
-        // Gateway base class and extends
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway.php';
-
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/manual/class-payment-gateway-manual.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/manual/class-payment-gateway-manual.php';
-        
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/class-payment-gateway-paypal-standard.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/class-payment-gateway-paypal-standard.php';
-
-        // Gateway functions
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/functions-payment-gateways.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/functions-payment-gateways.php';
-
-
         // PayPal listener
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/ipnlistener.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/ipnlistener.php';
 
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/class-ipn-verify.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/class-ipn-verify.php';
-
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/paypal_standard.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/paypal_standard.php';
-
 
         /*
          * Content restriction
          */
-
-        // Content restriction helper functions
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/functions-content-restriction.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'includes/functions-content-restriction.php';
 
         // Content filtering functions
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/functions-content-filtering.php' ) )
@@ -489,51 +404,25 @@ Class Paid_Member_Subscriptions {
 
 
         /*
-         * Uninstall plugin
-         */
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/class-admin-uninstall.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH .  'includes/admin/class-admin-uninstall.php';
-
-
-        /*
          * Profile Builder Compatibility
          */
 
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/admin/manage-fields.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/admin/manage-fields.php';
+        if( file_exists( PMS_PLUGIN_DIR_PATH . 'extend/admin/manage-fields.php' ) )
+            include_once PMS_PLUGIN_DIR_PATH . 'extend/admin/manage-fields.php';
 
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions.php';
+        /* for the time being the PB field is not compatible when Email Confirmation or Admin Approval are on */
+        $wppb_generalSettings = get_option( 'wppb_general_settings' );
+        if( ! ( ( !empty( $wppb_generalSettings['emailConfirmation'] ) && $wppb_generalSettings['emailConfirmation'] == 'yes' ) || ( !empty( $wppb_generalSettings['adminApproval'] ) && $wppb_generalSettings['adminApproval'] == 'yes' ) ) ) {
+            if( file_exists( PMS_PLUGIN_DIR_PATH . 'extend/functions.php' ) )
+                include_once PMS_PLUGIN_DIR_PATH . 'extend/functions.php';
 
-        if (file_exists(PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/front-end/subscription-plans-field.php'))
-            include_once PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/front-end/subscription-plans-field.php';
+            if (file_exists(PMS_PLUGIN_DIR_PATH . 'extend/front-end/subscription-plans-field.php'))
+                include_once PMS_PLUGIN_DIR_PATH . 'extend/front-end/subscription-plans-field.php';
 
-        if( file_exists( PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions-email-confirmation.php' ) )
-            include_once PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions-email-confirmation.php';
-
-        if (file_exists(PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions-pb-redirect.php'))
-            include_once PMS_PLUGIN_DIR_PATH . 'extend/profile-builder/functions-pb-redirect.php';
-
-        /*
-         * WooCommerce Compatibility
-         */
-
-        if ( ! function_exists( 'is_plugin_active_for_network' ) )
-            require_once( ABSPATH . '/wp-admin/includes/plugin.php' );
-
-        // First check if WooCommerce is active
-        if ( ( in_array( 'woocommerce/woocommerce.php', apply_filters( 'active_plugins', get_option( 'active_plugins' ) ) ) ) || (is_plugin_active_for_network('woocommerce/woocommerce.php')) ) {
-
-            /**
-             * Filter for disabling/enabling PMS - WooCommerce integration
-             *
-             */
-            $enable_woo_integration = apply_filters('pms_enable_woocommerce_integration', true);
-
-            if ( file_exists(PMS_PLUGIN_DIR_PATH . 'extend/woocommerce/woocommerce-integration.php') && $enable_woo_integration )
-                include_once PMS_PLUGIN_DIR_PATH . 'extend/woocommerce/woocommerce-integration.php';
-
+            if (file_exists(PMS_PLUGIN_DIR_PATH . 'extend/functions-pb-redirect.php'))
+                include_once PMS_PLUGIN_DIR_PATH . 'extend/functions-pb-redirect.php';
         }
+
 
     }
 
@@ -547,24 +436,14 @@ Class Paid_Member_Subscriptions {
 
         global $wpdb;
 
-        // If pms_member_subscriptions already exists, but does not have the 'id' column, add it before the other columns
-        if ( $wpdb->get_var( "SHOW TABLES LIKE '{$wpdb->prefix}{$this->prefix}member_subscriptions';" ) ) {
-            if ( ! $wpdb->get_var( "SHOW COLUMNS FROM `{$wpdb->prefix}{$this->prefix}member_subscriptions` LIKE 'id';" ) ) {
-                $wpdb->query( "ALTER TABLE {$wpdb->prefix}{$this->prefix}member_subscriptions ADD `id` bigint(20) NOT NULL PRIMARY KEY AUTO_INCREMENT FIRST;" );
-            }
-        }
-
-        // Add / Update the tables as needed
         $charset_collate = $wpdb->get_charset_collate();
 
         $sql_query = "CREATE TABLE {$wpdb->prefix}{$this->prefix}member_subscriptions (
-          id bigint(20) AUTO_INCREMENT NOT NULL PRIMARY KEY,
           user_id bigint(20) NOT NULL,
           subscription_plan_id int(10) NOT NULL,
           start_date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           expiration_date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           status varchar(32) NOT NULL,
-          payment_profile_id varchar(32) NOT NULL,
           KEY user_id (user_id),
           KEY subscription_plan_id (subscription_plan_id)
         ) {$charset_collate};
@@ -576,12 +455,9 @@ Class Paid_Member_Subscriptions {
           date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           amount float(10) NOT NULL,
           currency varchar(32) NOT NULL,
-          type varchar(64) NOT NULL,
+          type varchar(32) NOT NULL,
           transaction_id varchar(32) NOT NULL,
-          profile_id varchar(32) NOT NULL,
           logs longtext NOT NULL,
-          ip_address varchar(32) NOT NULL,
-          discount_code varchar(64) NOT NULL,
           UNIQUE KEY id (id),
           KEY user_id (user_id)
         ) {$charset_collate};";
@@ -623,42 +499,19 @@ Class Paid_Member_Subscriptions {
         // Hook to be executed on a daily interval, by the cron job (wp_schedule_event); used to remove the user activation key from the db (make it expire) every 24 hours
         add_action('pms_remove_activation_key','pms_remove_expired_activation_key');
 
-        // Add new actions besides the activate/deactivate ones from the Plugins page
-        add_filter( 'plugin_action_links_' . plugin_basename(__FILE__), array( $this, 'add_plugin_action_links' ) );
-
     }
 
 
-    /*
-     * Add the main menu page of the plugin
-     *
-     */
     public function add_menu_page() {
 
-        add_menu_page( __( 'Paid Member Subscriptions', 'paid-member-subscriptions' ), __( 'Paid Member Subscriptions', 'paid-member-subscriptions' ), 'manage_options', 'paid-member-subscriptions', null, plugin_dir_url( __FILE__ ).'/assets/images/pms-menu-icon.png', '71.1' );
+        add_menu_page( __( 'Paid Member Subscriptions', 'paid-member-subscriptions' ), __( 'Paid Member Subscriptions', 'paid-member-subscriptions' ), 'manage_options', 'paid-member-subscriptions', null, plugin_dir_url( __FILE__ ).'/assets/images/pms_ico.png', '71.1' );
 
     }
 
 
-    /*
-     * Remove the main menu page of the plugin, as we are using only sub-menu pages
-     *
-     */
     public function remove_submenu_page() {
 
         remove_submenu_page( 'paid-member-subscriptions', 'paid-member-subscriptions' );
-
-    }
-
-
-    public function add_plugin_action_links( $links ) {
-
-        $new_links = array();
-
-        if( current_user_can( 'manage_options' ) )
-            $new_links[] = '<span class="delete"><a href="' . wp_nonce_url( add_query_arg( array( 'page' => 'pms-uninstall-page' ) , admin_url( 'admin.php' ) ), 'pms_uninstall_page_nonce' ) . '">' . __( 'Uninstall', 'paid-member-subscriptions' ) . '</a></span>';
-
-        return array_merge( $links, $new_links );
 
     }
 
@@ -671,7 +524,7 @@ Class Paid_Member_Subscriptions {
      */
     public function enqueue_admin_scripts() {
 
-        wp_enqueue_style( 'pms-style-back-end', PMS_PLUGIN_DIR_URL . 'assets/css/style-back-end.css', array(), PMS_VERSION );
+        wp_enqueue_style( 'pms-style-back-end', PMS_PLUGIN_DIR_URL . 'assets/css/style-back-end.css' );
 
     }
 
@@ -694,19 +547,17 @@ Class Paid_Member_Subscriptions {
 
     }
 
-
     /**
      * Show row meta on the plugin screen. (Used to add links like Documentation, Support etc.)
      *
      * @param	mixed $links Plugin Row Meta
      * @param	mixed $file  Plugin Base file
      * @return	array
-     *
      */
     public static function plugin_row_meta( $links, $file ) {
         if ( $file == PMS_PLUGIN_BASENAME ) {
             $row_meta = array(
-                'documentation'    => '<a href="' . esc_url( apply_filters( 'pms_docs_url', 'http://www.cozmoslabs.com/docs/paid-member-subscriptions/' ) ) . '" title="' . esc_attr( __( 'View Documentation', 'paid-member-subscriptions' ) ) . '">' . __( 'Documentation', 'paid-member-subscriptions' ) . '</a>',
+                'documentation'    => '<a href="' . esc_url( apply_filters( 'pms_docs_url', 'http://www.cozmoslabs.com/docs/paid-member-subscriptions/' ) ) . '" title="' . esc_attr( __( 'View Documentation', 'woocommerce' ) ) . '">' . __( 'Documentation', 'paid-member-subscriptions' ) . '</a>',
             );
 
             return array_merge( $links, $row_meta );

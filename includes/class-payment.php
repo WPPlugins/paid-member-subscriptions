@@ -6,111 +6,18 @@
 
 Class PMS_Payment {
 
-    /**
-     * Payment id
-     *
-     * @access public
-     * @var int
-     */
     public $id;
 
-    /**
-     * User id
-     *
-     * @access public
-     * @var int
-     */
     public $user_id;
 
-    /**
-     * Subscription id
-     *
-     * @access public
-     * @var int
-     */
-    public $subscription_id;
-
-    /**
-     * Payment status
-     *
-     * @access public
-     * @var string
-     */
     public $status;
 
-    /**
-     * Payment date
-     *
-     * @access public
-     * @var datetime
-     */
     public $date;
 
-    /**
-     * Payment amount
-     *
-     * @access public
-     * @var int
-     */
     public $amount;
 
-    /**
-     * The payment type
-     *
-     * @access public
-     * @var string
-     *
-     */
-    public $type;
+    public $subscription_ids;
 
-    /**
-     * The transaction id returned by the payment gateway
-     *
-     * @access public
-     * @var string
-     *
-     */
-    public $transaction_id;
-
-    /**
-     * The profile id returned by a payment gateway for a recurring profile/subscription
-     *
-     * @access public
-     * @var string
-     *
-     */
-    public $profile_id;
-
-    /**
-     * Error logs saved for the payment
-     *
-     * @access public
-     * @var array
-     *
-     */
-    public $logs;
-
-    /**
-     * User IP address
-     *
-     * @access public
-     * @var string
-     */
-    public $ip_address;
-
-    /**
-     * Discount code
-     *
-     * @access public
-     * @var int
-     */
-    public $discount_code;
-
-
-    /**
-     * Constructor
-     *
-     */
     public function __construct( $id = 0 ) {
 
         // Return if no id provided
@@ -129,45 +36,20 @@ Class PMS_Payment {
         }
 
         // Populate the data
-        $this->set_instance( $data );
+        $this->id              = $id;
+        $this->user_id         = ( isset( $data['user_id'] ) ? $data['user_id'] : '' );
+        $this->status          = ( isset( $data['status'] ) ? $data['status'] : '' );
+        $this->date            = ( isset( $data['date'] ) ? $data['date'] : '' );
+        $this->subscription_id = ( isset( $data['subscription_plan_id'] ) ? $data['subscription_plan_id'] : '' );
+        $this->amount          = ( isset( $data['amount'] ) ? $data['amount'] : '' );
+        $this->type            = ( isset( $data['type'] ) ? $data['type'] : '' );
+        $this->transaction_id  = ( isset( $data['transaction_id'] ) ? $data['transaction_id'] : '' );
+        $this->logs            = ( isset( $data['logs'] ) ? json_decode( $data['logs'], ARRAY_A ) : '' );
 
     }
 
 
-    /**
-     * Sets the object properties given an array of corresponding data
-     *
-     * Note: This method is not intended to be used outside of the plugin's core
-     *
-     * @param array $data
-     *
-     */
-    public function set_instance( $data = array() ) {
-
-        // Inconsistency fix between the db table row name and
-        // the PMS_Payment property
-        if( empty( $data['subscription_id'] ) && !empty( $data['subscription_plan_id'] ) )
-            $data['subscription_id'] = $data['subscription_plan_id'];
-
-        // Grab all properties and populate them
-        foreach( get_object_vars( $this ) as $property => $value ) {
-
-            if( isset( $data[$property] ) ) {
-
-                // The logs are saved as json in the db, we want them as an associative array
-                if( $property == 'logs' )
-                    $data[$property] = !empty( $data[$property] ) ? json_decode( $data[$property], ARRAY_A ) : '';
-
-                $this->$property = $data[$property];
-
-            }
-
-        }
-
-    }
-
-
-    /**
+    /*
      * Retrieve the row data for a given id
      *
      * @param int $id   - the id of the payment we wish to get
@@ -186,69 +68,30 @@ Class PMS_Payment {
     }
 
 
-    /**
-     * Inserts payment data into the database
+    /*
+     * Method to add a new payment in the database
      *
-     * @param array $data
+     * @param int $user_id
+     * @param string $status
+     * @param datetime $date
+     * @param int $amount
+     * @param array $subscription_plan_ids
      *
-     * @return mixed        - int $payment_id or false if the row could not be added
+     * @return mixed    - int $payment_id or false if the row could not be added
      *
      */
-    public function insert( $data = array() ) {
+    public function add( $user_id, $status, $date, $amount, $subscription_plan_id ) {
 
         global $wpdb;
 
-        $defaults = array(
-            'date'       => date('Y-m-d H:i:s'),
-            'amount'     => 0,
-            'status'     => 'pending',
-            'ip_address' => pms_get_user_ip_address()
-        );
-
-        $data = wp_parse_args( $data, $defaults );
-
-        // User ID and subscription plan ID are needed
-        if( empty( $data['user_id'] ) || empty( $data['subscription_plan_id'] ) )
-            return false;
-
-
-        // Eliminate all values that are not a part of the object
-        $object_vars = array_keys( get_object_vars( $this ) );
-
-        foreach( $data as $key => $val ) {
-
-            // Inconsistency fix between the db table row name and
-            // the PMS_Payment property
-            if( $key == 'subscription_plan_id' )
-                $key = 'subscription_id';
-
-            if( !in_array( $key, $object_vars ) )
-                unset( $data[$key] );
-
-        }
-
-
-        // Insert payment
-        $insert_result = $wpdb->insert( $wpdb->prefix . 'pms_payments', $data );
+        $insert_result = $wpdb->insert( $wpdb->prefix . 'pms_payments', array( 'user_id' => $user_id, 'status' => $status, 'date' => $date, 'amount' => $amount, 'subscription_plan_id' => $subscription_plan_id ) );
 
         if( $insert_result ) {
+            $payment_id = $wpdb->insert_id;
 
-            // Populate current object
-            $this->id = $wpdb->insert_id;
-            $this->set_instance( $data );
+            $this->id = $payment_id;
 
-            /**
-             * Fires right after the Payment db entry was updated
-             *
-             * @param bool  $insert_result    - whether the Payment was inserted or not, will always be true
-             * @param array $data             - the provided data for the current payment
-             * @param int   $id               - the id of the new payment
-             *
-             */
-            do_action( 'pms_payment_inserted', $insert_result, $data, $this->id );
-
-            return $this->id;
-
+            return $payment_id;
         }
 
         return false;
@@ -256,70 +99,7 @@ Class PMS_Payment {
     }
 
 
-    /**
-     * Method to update any data of the payment
-     *
-     * @param array $data    - the new data
-     *
-     * @return bool
-     *
-     */
-    public function update( $data = array() ) {
-
-        global $wpdb;
-
-        $update_result = $wpdb->update( $wpdb->prefix . 'pms_payments', $data, array( 'id' => $this->id ) );
-
-        // Can return 0 if no rows are affected
-        if( $update_result !== false )
-            $update_result = true;
-
-        /**
-         * Fires right after the Payment db entry was updated
-         *
-         * @param bool  $update_result    - whether the Payment was updated or not
-         * @param array $data             - the provided data to be changed for the payment
-         * @param int   $id               - the id of the payment that was updated
-         *
-         */
-        do_action( 'pms_payment_updated', $update_result, $data, $this->id );
-
-        return $update_result;
-
-    }
-
-
-    /**
-     * Removes the payment from the database
-     *
-     */
-    public function remove() {
-
-        if( !$this->is_valid() )
-            return false;
-
-        global $wpdb;
-
-        $remove_results = $wpdb->delete( $wpdb->prefix . 'pms_payments', array( 'id' => $this->id ) );
-
-        // Can return 0 if no rows are affected
-        if( $remove_results !== false )
-            $remove_results = true;
-
-        /**
-         * Fires right after a payment has been deleted
-         *
-         * @param int $id   - the id of the payment that has just been deleted from the db
-         *
-         */
-        do_action( 'pms_payment_deleted', $this->id );
-
-        return $remove_results;
-
-    }
-
-
-    /**
+    /*
      * Add a log entry to the payment
      *
      * @param string $type      - the type of the log
@@ -359,57 +139,8 @@ Class PMS_Payment {
     }
 
 
-    /**
-     * Check to see if payment is saved in the db
-     *
-     */
-    public function is_valid() {
-
-        if( empty($this->id) )
-            return false;
-        else
-            return true;
-
-    }
-
-
-    /**
-     * Method to add a new payment in the database
-     *
-     * @deprecated 1.3.6
-     *
-     * @param int $user_id
-     * @param string $status
-     * @param datetime $date
-     * @param int $amount
-     * @param array $subscription_plan_ids
-     *
-     * @return mixed    - int $payment_id or false if the row could not be added
-     *
-     */
-    public function add( $user_id, $status, $date, $amount, $subscription_plan_id ) {
-
-        global $wpdb;
-
-        $insert_result = $wpdb->insert( $wpdb->prefix . 'pms_payments', array( 'user_id' => $user_id, 'status' => $status, 'date' => $date, 'amount' => $amount, 'subscription_plan_id' => $subscription_plan_id, 'ip_address' => pms_get_user_ip_address() ) );
-
-        if( $insert_result ) {
-            $payment_id = $wpdb->insert_id;
-
-            $this->id = $payment_id;
-
-            return $payment_id;
-        }
-
-        return false;
-
-    }
-
-
-    /**
+    /*
      * Method to update the status of the payment
-     *
-     * @deprecated 1.3.4
      *
      * @param string $status    - the new status
      *
@@ -431,10 +162,8 @@ Class PMS_Payment {
     }
 
 
-    /**
+    /*
      * Method to update the type of the payment
-     *
-     * @deprecated 1.3.4
      *
      * @param string $type    - the new status
      *
@@ -456,21 +185,19 @@ Class PMS_Payment {
     }
 
 
-    /**
-     * Method to update the profile id of the payment
+    /*
+     * Method to update any data of the payment
      *
-     * @deprecated 1.3.4
-     *
-     * @param string $profile_id    - the new status
+     * @param array $data    - the new data
      *
      * @return bool
      *
      */
-    public function update_profile_id( $profile_id ) {
+    public function update( $data = array() ) {
 
         global $wpdb;
 
-        $update_result = $wpdb->update( $wpdb->prefix . 'pms_payments', array( 'profile_id' => $profile_id ), array( 'id' => $this->id ) );
+        $update_result = $wpdb->update( $wpdb->prefix . 'pms_payments', $data, array( 'id' => $this->id ) );
 
         // Can return 0 if no rows are affected
         if( $update_result !== false )
@@ -479,5 +206,20 @@ Class PMS_Payment {
         return $update_result;
 
     }
+
+
+    /*
+     * Check to see if payment is saved in the db
+     *
+     */
+    public function is_valid() {
+
+        if( empty($this->id) )
+            return false;
+        else
+            return true;
+
+    }
+
 
 }

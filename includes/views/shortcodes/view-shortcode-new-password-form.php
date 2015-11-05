@@ -16,8 +16,6 @@
 
     <ul class="pms-form-fields-wrapper">
 
-        <?php do_action( 'pms_new_password_form_before_fields' ); ?>
-
         <?php $field_errors = pms_errors()->get_error_messages('pms_repeat_password'); ?>
 
         <li class="pms-field">
@@ -32,13 +30,12 @@
             <?php pms_display_field_errors( $field_errors ); ?>
         </li>
 
-        <?php do_action( 'pms_new_password_form_after_fields' ); ?>
+
+        <li>
+            <input type="submit" name="submit" value="<?php _e( 'Reset Password', 'paid-member-subscriptions' ); ?>"/>
+        </li>
 
     </ul>
-
-    <?php do_action( 'pms_new_password_form_bottom' ); ?>
-
-    <input type="submit" name="submit" value="<?php _e( 'Reset Password', 'paid-member-subscriptions' ); ?>"/>
 
 </form>
 

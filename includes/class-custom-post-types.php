@@ -6,35 +6,23 @@
  */
 Class PMS_Custom_Post_Type {
 
-    /**
+    /*
      * Custom post type slug
-     *
-     * @access public
-     * @var string
      */
     public $post_type;
 
-    /**
+    /*
      * Custom post type singular name
-     *
-     * @access public
-     * @var string
      */
     public $singular_name;
 
-    /**
+    /*
      * Custom post type plural name
-     *
-     * @access public
-     * @var string
      */
     public $plural_name;
 
-    /**
+    /*
      * Custom post type arguments
-     *
-     * @access public
-     * @var array
      */
     public $args;
 
@@ -49,9 +37,6 @@ Class PMS_Custom_Post_Type {
         $this->singular_name = $singular_name;
         $this->plural_name = $plural_name;
         $this->args = $args;
-
-        // Filter arguments before anything
-        add_action( 'init', array( $this, 'filter_arguments' ) );
 
         // Hook the register post type method to init
         add_action( 'init', array( $this, 'register_post_type' ) );
@@ -68,23 +53,6 @@ Class PMS_Custom_Post_Type {
         // Enqueue scripts
         if( is_admin() )
             add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
-
-    }
-
-
-    /*
-     * Helper method to filter the arguments. Due to the fact that certain WP functions are not available before the "init" hook
-     * the filtering will be done on init to avoid errors.
-     *
-     */
-    public function filter_arguments() {
-
-        // For the moment only administrators should be able to see custom post types
-        if( !current_user_can( 'manage_options' ) ) {
-            $this->args['show_ui'] = false;
-        }
-
-        $this->args = apply_filters( 'pms_custom_post_type_args', $this->args, $this->post_type );
 
     }
 

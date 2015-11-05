@@ -18,9 +18,8 @@
 
     <ul class="pms-form-fields-wrapper">
 
-        <?php do_action( 'pms_recover_password_form_before_fields' ); ?>
-
         <?php $field_errors = pms_errors()->get_error_messages('pms_username_email'); ?>
+
         <li class="pms-field <?php echo ( !empty( $field_errors ) ? 'pms-field-error' : '' ); ?>">
             <label for="pms_username_email"><?php echo apply_filters( 'pms_recover_password_form_label_username_email', __( 'Username or Email', 'paid-member-subscriptions' ) ); ?></label>
             <input id="pms_username_email" name="pms_username_email" type="text" value="<?php echo ( isset( $_POST['pms_username_email'] ) ? esc_attr( $_POST['pms_username_email'] ) : '' ); ?>" />
@@ -28,13 +27,11 @@
             <?php pms_display_field_errors( $field_errors ); ?>
         </li>
 
-        <?php do_action( 'pms_recover_password_form_after_fields' ); ?>
+        <li>
+            <input type="submit" name="submit" value="<?php _e( 'Reset Password', 'paid-member-subscriptions' ); ?>"/>
+        </li>
 
     </ul>
-
-    <?php do_action( 'pms_recover_password_form_bottom' ); ?>
-
-    <input type="submit" name="submit" value="<?php _e( 'Reset Password', 'paid-member-subscriptions' ); ?>"/>
 
 </form>
 

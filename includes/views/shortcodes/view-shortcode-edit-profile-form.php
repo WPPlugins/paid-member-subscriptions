@@ -22,13 +22,13 @@
 
         <li class="pms-field">
             <label for="pms_user_login"><?php echo apply_filters( 'pms_edit_profile_form_label_user_login', __( 'Username *', 'paid-member-subscriptions' ) ); ?></label>
-            <input id="pms_user_login" name="user_login" type="text" value="<?php echo sanitize_text_field( $user->user_login ); ?>" disabled />
+            <input id="pms_user_login" name="user_login" type="text" value="<?php echo $user->user_login; ?>" disabled />
         </li>
 
         <?php $field_errors = pms_errors()->get_error_messages('user_email'); ?>
         <li class="pms-field <?php echo ( !empty( $field_errors ) ? 'pms-field-error' : '' ); ?>">
             <label for="pms_user_email"><?php echo apply_filters( 'pms_register_form_label_user_email', __( 'E-mail *', 'paid-member-subscriptions' ) ); ?></label>
-            <input id="pms_user_email" name="user_email" type="text" value="<?php echo sanitize_email( $user->user_email ); ?>" />
+            <input id="pms_user_email" name="user_email" type="text" value="<?php echo $user->user_email; ?>" />
 
             <?php pms_display_field_errors( $field_errors ); ?>
         </li>
@@ -36,7 +36,7 @@
         <?php $field_errors = pms_errors()->get_error_messages('first_name'); ?>
         <li class="pms-field <?php echo ( !empty( $field_errors ) ? 'pms-field-error' : '' ); ?>">
             <label for="pms_first_name"><?php echo apply_filters( 'pms_register_form_label_first_name', __( 'First Name', 'paid-member-subscriptions' ) ); ?></label>
-            <input id="pms_first_name" name="first_name" type="text" value="<?php echo sanitize_text_field( $user->first_name ); ?>" />
+            <input id="pms_first_name" name="first_name" type="text" value="<?php echo $user->first_name; ?>" />
 
             <?php pms_display_field_errors( $field_errors ); ?>
         </li>
@@ -44,7 +44,7 @@
         <?php $field_errors = pms_errors()->get_error_messages('last_name'); ?>
         <li class="pms-field <?php echo ( !empty( $field_errors ) ? 'pms-field-error' : '' ); ?>">
             <label for="pms_last_name"><?php echo apply_filters( 'pms_register_form_label_last_name', __( 'Last Name', 'paid-member-subscriptions' ) ); ?></label>
-            <input id="pms_last_name" name="last_name" type="text" value="<?php echo sanitize_text_field( $user->last_name ); ?>" />
+            <input id="pms_last_name" name="last_name" type="text" value="<?php echo $user->last_name; ?>" />
 
             <?php pms_display_field_errors( $field_errors ); ?>
         </li>

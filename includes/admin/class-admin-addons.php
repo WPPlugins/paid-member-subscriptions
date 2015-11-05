@@ -21,7 +21,9 @@ Class PMS_Submenu_Page_Addons extends PMS_Submenu_Page {
 
         add_action( 'wp_ajax_pms_add_on_activate', array( $this, 'add_on_activate' ) );
         add_action( 'wp_ajax_pms_add_on_deactivate', array( $this, 'add_on_deactivate' ) );
-        
+        add_action( 'wp_ajax_pms_add_on_download_zip_file', array( $this, 'add_on_download_zip_file' ) );
+        add_action( 'wp_ajax_pms_add_on_get_new_plugin_data', array( $this, 'add_on_get_new_plugin_data' ) );
+
         add_action( 'wp_ajax_pms_add_on_save_serial', array( $this, 'add_on_save_serial' ) );
 
     }
@@ -60,88 +62,145 @@ Class PMS_Submenu_Page_Addons extends PMS_Submenu_Page {
         return $pms_add_ons;
     }
 
-
-    /**
-     * Function that is triggered through Ajax to activate an add-on
-     *
-     */
     function add_on_activate(){
-        
         check_ajax_referer( 'pms-activate-addon', 'nonce' );
-
         if( current_user_can( 'manage_options' ) ){
-
             // Setup variables from POST
-            $pms_add_on_to_activate = sanitize_text_field( $_POST['pms_add_on_to_activate'] );
-            $response               = (int)$_POST['pms_add_on_index'];
+            $pms_add_on_to_activate = $_POST['pms_add_on_to_activate'];
+            $response = $_POST['pms_add_on_index'];
 
             if( !empty( $pms_add_on_to_activate ) && !is_plugin_active( $pms_add_on_to_activate )) {
                 activate_plugin( $pms_add_on_to_activate );
             }
 
-            if( !empty( $response ) || $response == 0 )
+            if( !empty( $response ) )
                 echo $response;
         }
-
         wp_die();
     }
 
-    /**
+    /*
      * Function that is triggered through Ajax to deactivate an add-on
      *
+     * @since v.2.1.0
      */
     function add_on_deactivate() {
-
         check_ajax_referer( 'pms-activate-addon', 'nonce' );
-
-        if( current_user_can( 'manage_options' ) ) {
-
+        if( current_user_can( 'manage_options' ) ){
             // Setup variables from POST
-            $pms_add_on_to_deactivate = sanitize_text_field( $_POST['pms_add_on_to_deactivate'] );
-            $response                 = (int)$_POST['pms_add_on_index'];
+            $pms_add_on_to_deactivate = $_POST['pms_add_on_to_deactivate'];
+            $response = $_POST['pms_add_on_index'];
 
             if( !empty( $pms_add_on_to_deactivate ))
                 deactivate_plugins( $pms_add_on_to_deactivate );
 
-            if( !empty( $response ) || $response == 0 )
+            if( !empty( $response ) )
                 echo $response;
         }
-
         wp_die();
 
     }
 
-    /**
-     * Ajax function to save the addon serial
+    /*
+     * Function that downloads and unzips the .zip file returned from Cozmoslabs
      *
+     * @since v.2.1.0
      */
-    function add_on_save_serial() {
+    function add_on_download_zip_file() {
 
-        $pms_add_on_slug        = sanitize_text_field( $_POST['pms_add_on_slug'] );
-        $pms_add_on_unique_name = sanitize_text_field( $_POST['pms_add_on_unique_name'] );
-        $pms_serial_value       = sanitize_text_field( $_POST['pms_serial_value'] );
+        check_ajax_referer( 'pms-activate-addon', 'nonce' );
 
+        // Set the response to success and change it later if needed
+        $response = $_POST['pms_add_on_index'];
+        $add_on_index = $response;
+
+        // Setup variables from POST
+        $pms_add_on_download_url = $_POST['pms_add_on_download_url'];
+        $pms_add_on_zip_name = $_POST['pms_add_on_zip_name'];
+
+        if( strpos( $pms_add_on_download_url, 'http://www.cozmoslabs.com/' ) === false )
+            wp_die();
+
+
+        // Get .zip file
+        $remote_response = wp_remote_get( $pms_add_on_download_url );
+        if( is_wp_error( $remote_response ) ) {
+            $response = 'error-' . $add_on_index;
+        } else {
+            $file_contents = $remote_response['body'];
+        }
+
+
+        // Put the file in the plugins directory
+        if( isset( $file_contents ) ) {
+            if( file_put_contents( WP_PLUGIN_DIR . '/' . $pms_add_on_zip_name, $file_contents ) === false ) {
+                $response = 'error-' . $add_on_index;
+            }
+        }
+
+
+        // Unzip the file
+        if( $response != 'error' ) {
+            WP_Filesystem();
+            if( unzip_file( WP_PLUGIN_DIR . '/' . $pms_add_on_zip_name , WP_PLUGIN_DIR ) ) {
+                // Remove the zip file after we are all done
+                unlink( WP_PLUGIN_DIR . '/' . $pms_add_on_zip_name );
+            } else {
+                $response = 'error-' . $add_on_index;
+            }
+        }
+
+        echo $response;
+        wp_die();
+    }
+
+    /*
+     * Function that retrieves the data of the newly added plugin
+     *
+     * @since v.2.1.0
+     */
+    function add_on_get_new_plugin_data() {
+        $pms_add_on_name = $_POST['pms_add_on_name'];
+
+        $pms_get_all_plugins = get_plugins();
+        foreach( $pms_get_all_plugins as $pms_plugin_key => $pms_plugin ) {
+
+            if( strpos( $pms_plugin['Name'], $pms_add_on_name ) !== false && strpos( $pms_plugin['AuthorName'], 'Cozmoslabs' ) !== false ) {
+
+                // Deactivate the add-on if it's active
+                if( is_plugin_active( $pms_plugin_key )) {
+                    deactivate_plugins( $pms_plugin_key );
+                }
+
+                // Return the plugin path
+                echo $pms_plugin_key;
+            }
+        }
+
+        wp_die();
+    }
+
+    /* ajax function to save the addon serial */
+    function add_on_save_serial(){
+        $pms_add_on_slug = $_POST['pms_add_on_slug'];
+        $pms_serial_value = $_POST['pms_serial_value'];
         $response = '';
 
         if( !empty( $pms_add_on_slug ) ){
             if( !empty( $pms_serial_value ) ) {
                 update_option($pms_add_on_slug . '_serial_number', $pms_serial_value);
-                $response = PMS_Submenu_Page_Addons::add_on_check_serial_number( $pms_serial_value, $pms_add_on_slug, $pms_add_on_unique_name );
+                $response = PMS_Submenu_Page_Addons::add_on_check_serial_number( $pms_serial_value, $pms_add_on_slug );
             }
             else
                 delete_option( $pms_add_on_slug.'_serial_number' );
         }
-        
         die( $response );
     }
 
 
     //the function to check the validity of the serial number and save a variable in the DB; purely visual
-    static function add_on_check_serial_number( $serial, $add_on_slug, $pms_add_on_unique_name ){
-        $remote_url = 'http://updatemetadata.cozmoslabs.com/checkserial/?serialNumberSent='.$serial;
-        if( !empty( $pms_add_on_unique_name ) )
-            $remote_url = $remote_url.'&uniqueproduct='.$pms_add_on_unique_name;
-        $remote_response = wp_remote_get( $remote_url );
+    static function add_on_check_serial_number( $serial, $add_on_slug ){
+        $remote_response = wp_remote_get( 'http://updatemetadata.cozmoslabs.com/checkserial/?serialNumberSent='.$serial );
         $response = PMS_Submenu_Page_Addons::add_on_update_serial_status( $remote_response, $add_on_slug );
         wp_clear_scheduled_hook( "check_plugin_updates-". $add_on_slug );
         return $response;

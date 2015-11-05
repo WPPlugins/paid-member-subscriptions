@@ -2,61 +2,33 @@
 
 Class PMS_Submenu_Page {
 
-    /**
-     * Parent page slug
-     *
-     * @access public
-     * @var string
-     */
+
     public $parent_slug;
 
-    /**
-     * Page title
-     *
-     * @access public
-     * @var string
-     */
     public $page_title;
 
-    /**
-     * Menu title
-     *
-     * @access public
-     * @var string
-     */
     public $menu_title;
 
-    /**
+    /*
      * User capability that will be able to view/edit this page
-     *
-     * @access public
-     * @var string
      */
     public $capability;
 
-    /**
+
+    /*
      * Hook priority
-     *
-     * @access public
-     * @var int
      */
     public $priority;
 
-    /**
-     * Options/settings page slug
-     *
-     * @access public
-     * @var string
+
+    /*
+     * Option name for the options/settings page
      */
     public $settings_slug;
 
-    /**
-	 * Option values
-	 *
+
+    /*
      * Holds the settings option values, used for options/settings pages
-     *
-     * @access protected
-     * @var string
      */
     protected $options;
 
@@ -94,7 +66,7 @@ Class PMS_Submenu_Page {
 	 */
 	public function add_submenu_page() {
 
-		$page_hook = add_submenu_page( $this->parent_slug, $this->page_title, $this->menu_title, apply_filters( 'pms_submenu_page_capability', $this->capability, $this->menu_slug ), $this->menu_slug, array( $this, 'output_content' ) );
+		$page_hook = add_submenu_page( $this->parent_slug, $this->page_title, $this->menu_title, $this->capability, $this->menu_slug, array( $this, 'output_content' ) );
 
 		// Action that loads Screen Options
 		add_action( 'load-' . $page_hook, array( $this, 'add_screen_options' ) );
@@ -281,8 +253,6 @@ Class PMS_Submenu_Page {
         // In case we have dashes in the post type slug, replace them with underscores
         $js_file_name = str_replace( '-', '_', $this->menu_slug );
         $js_file_name = 'submenu-page-' . str_replace( '_', '-', str_replace( 'pms_', '', $js_file_name ) ) . '.js';
-
-        do_action( 'pms_submenu_page_enqueue_admin_scripts_before_' . $this->menu_slug );
 
         // If the file exists where it should be, enqueue it
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'assets/js/admin/' . $js_file_name ) )

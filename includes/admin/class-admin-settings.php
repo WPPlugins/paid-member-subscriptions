@@ -45,21 +45,8 @@ Class PMS_Submenu_Page_Settings extends PMS_Submenu_Page {
      */
     public function sanitize_settings( $options ) {
 
-        // Sanitize all option values
-        $options = pms_array_strip_script_tags( $options );
-
-        // If no active payment gateways are checked, add paypal_standard
-        // as a default
         if( !isset( $options['payments']['active_pay_gates'] ) )
             $options['payments']['active_pay_gates'] = array('paypal_standard');
-
-        if( isset( $options['general']['register_success_page'] ) )
-            $options['general']['register_success_page'] = (int)$options['general']['register_success_page'];
-
-        if( isset( $options['general']['restricted_post_preview']['trim_content_length'] ) )
-            $options['general']['restricted_post_preview']['trim_content_length'] = (int)$options['general']['restricted_post_preview']['trim_content_length'];
-
-        $options = apply_filters( 'pms_sanitize_settings', $options );
 
         // Add settings success message
         add_settings_error( 'general', 'settings_updated', __( 'Settings saved.', 'paid-member-subscriptions' ), 'updated' );
@@ -75,10 +62,10 @@ Class PMS_Submenu_Page_Settings extends PMS_Submenu_Page {
     private function get_tabs() {
 
         $tabs = array(
-            'general'              => __( 'General', 'paid-member-subscriptions' ),
-            'payments'             => __( 'Payments', 'paid-member-subscriptions' ),
-            'content-restriction'  => __( 'Content Restriction', 'paid-member-subscriptions' ),
-            'emails'               => __( 'E-Mails', 'paid-member-subscriptions' )
+            'general'   => __( 'General', 'paid-member-subscriptions' ),
+            'payments'  => __( 'Payments', 'paid-member-subscriptions' ),
+            'messages'  => __( 'Messages', 'paid-member-subscriptions' ),
+            'emails'    => __( 'E-Mails', 'paid-member-subscriptions' )
         );
 
         return apply_filters( $this->menu_slug . '_tabs', $tabs );

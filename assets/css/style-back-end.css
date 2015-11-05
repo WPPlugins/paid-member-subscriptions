@@ -31,60 +31,12 @@
     box-shadow: none;
     font-size: 13px;
     font-weight: bold;
-    width: 100%;
 }
 
 #pms-available-tags input:focus {
     border: 0;
     box-shadow: none;
 }
-
-
-/**************************************************/
-/* WP Dashboard Payments Summary meta-box
-/**************************************************/
-#pms-payments-summary h4 {
-    padding-bottom: 5px;
-    border-bottom: 1px solid #e8e8e8;
-}
-
-#pms-payments-summary .pms-month-income {
-    float: left;
-    width: 48%;
-    margin-bottom: 15px;
-}
-
-#pms-payments-summary .pms-today-income {
-    float: right;
-    width: 48%;
-    margin-bottom: 15px;
-}
-
-#pms-payments-summary p > span {
-    display: inline-block;
-    min-width: 75px;
-}
-
-#pms-payments-summary .pms-recent-payment {
-    padding: 0 0 5px 0;
-    margin-bottom: 5px;
-    border-bottom: 1px solid #e8e8e8;
-    clear: both;
-}
-
-#pms-payments-summary .pms-recent-payments-amount {
-    float: right;
-    display: inline-block;
-    padding: 2px 5px;
-    background: #e7e7e7;
-    border-radius: 3px;
-}
-
-#pms-payments-summary .pms-recent-payments > a:last-of-type {
-    display: inline-block;
-    margin-top: 5px;
-}
-
 
 /**************************************************/
 /* Basic Information Page
@@ -135,62 +87,32 @@
     font-style: italic;
 }
 
-.pms-addons h4 {
-    text-transform: uppercase;
-    min-height: 32px;
+.pms-addons h3 {
+    min-height: 36px
 }
 
-.pms-badge {
+.pms-badge{
     float:right;
     display: inline-block;
     width: 150px;
-    height: 150px;
+    height: 30px;
     margin-bottom:25px;
+    padding-top: 120px;
     text-align: center;
     text-rendering: optimizelegibility;
 }
 
-.pms-badge {
+.pms-badge{
     background:url(../images/pms_logo.png) center no-repeat #d54e21;
-    background-size: cover;
-}
-
-.pms-badge span {
-    display: inline-block;
-    text-transform: uppercase;
-    color: #fff;
-    margin-top: 110px;
-    font-size: 90%;
 }
 
 .pms-addon-image {
     width:100%;
 }
 
-.pms-info-wrap .button-primary.pms-cta {
-    background: #e14d43;
-    border-color: #d02c21 #ba281e #ba281e;
-    color: #fff;
-    -webkit-box-shadow: 0 1px 0 #ba281e;
-    box-shadow: 0 1px 0 #ba281e;
-    text-shadow: 0 -1px 1px #ba281e,1px 0 1px #ba281e,0 1px 1px #ba281e,-1px 0 1px #ba281e;
-}
-
 /* Columns :) */
 .pms-row{
     overflow:hidden;
-}
-
-.pms-4-col > div {
-    float:left;
-    width: 23%;
-    margin-right: 2%;
-}
-
-@media screen and ( max-width: 820px ) {
-    .pms-4-col > div {
-        width: 48%;
-    }
 }
 
 .pms-3-col > div {
@@ -214,15 +136,10 @@
 /**************************************************/
 /* Meta boxes general styling
 /**************************************************/
-.pms-meta-box-hr {
-    border: 0;
-    border-bottom: 1px solid #e1e1e1;
-}
-
 .pms-meta-box-field-wrapper {
     position: relative;
     padding-left: 150px;
-    margin: 25px 0;
+    margin: 30px 0 20px 0;
 }
 
 .pms-meta-box-field-wrapper.no-label {
@@ -257,48 +174,9 @@
 
 
 /**************************************************/
-/* Meta boxe: Content Restriction
-/**************************************************/
-#pms_post_content_restriction h4 {
-    background: #f1f1f1;
-    padding: 10px 7px;
-    margin: 0 -7px;
-}
-#pms_post_content_restriction .pms-meta-box-field-wrapper {
-    padding-left: 210px;
-}
-
-#pms_post_content_restriction .pms-meta-box-field-wrapper .pms-meta-box-field-label {
-    width: 200px;
-}
-
-#pms_post_content_restriction label[for=pms-content-restrict-custom-redirect-url] {
-    width: 100%;
-}
-
-/* Restrict Redirect URL */
-#pms-meta-box-fields-wrapper-restriction-redirect-url {
-    display: none;
-}
-#pms-meta-box-fields-wrapper-restriction-redirect-url.pms-enabled {
-    display: block;
-}
-
-/* Restrict custom messages wrapper and custom redirect URL wrapper */
-.pms-meta-box-field-wrapper-custom-messages,
-.pms-meta-box-field-wrapper-custom-redirect-url {
-    display: none;
-}
-.pms-meta-box-field-wrapper-custom-messages.pms-enabled,
-.pms-meta-box-field-wrapper-custom-redirect-url.pms-enabled {
-    display: block;
-}
-
-
-/**************************************************/
 /* Tables styling
 /**************************************************/
-.wp-list-table:not(.member-payments) .column-status {
+.wp-list-table .column-status {
     width: 10%;
 }
 
@@ -312,11 +190,6 @@
     padding-left:0;
     text-align: center;
 }
-
-.wp-list-table.member-payments .column-date {
-    width: auto;
-}
-
 .wp-list-table .pms-has-bubble {
     position: relative;
     cursor: pointer;
@@ -361,9 +234,6 @@
     opacity: 1;
 }
 
-.wp-list-table.payments .column-username .pms-has-bubble .pms-bubble { margin-left: -75px; }
-.wp-list-table.payments .column-username .pms-has-bubble .pms-bubble:before { left: 75px; }
-
 .wp-list-table .pms-status-dot {
     position: relative;
     display: inline-block;
@@ -384,25 +254,8 @@
     border-color: #c0392b;
 }
 
-.wp-list-table .pms-status-dot.canceled, .wp-list-table .pms-status-dot.refunded {
+.wp-list-table .pms-status-dot.canceled {
     border-color: #f39c12;
-}
-
-.wp-list-table .pms-discount-dot {
-    position: relative;
-    display: inline-block;
-    width: 19px;
-    height: 19px;
-    border-radius: 50%;
-    -moz-border-radius: 50%;
-    -webkit-border-radius: 50%;
-    background: #7cbd91;
-    color: #fff;
-    text-align: center;
-    font-family: Verdana;
-    font-size: 11px;
-    left: 10px;
-    font-weight: bold;
 }
 
 
@@ -550,25 +403,6 @@
     font-weight: bold;
 }
 
-.pms-form-field-wrapper .medium {
-    min-width: 200px;
-}
-
-.pms-form-field-wrapper span.readonly {
-    display: inline-block;
-    padding: 3px 5px;
-    background-color: #e8e8e8;
-    max-width: 350px;
-    box-sizing: border-box;
-    margin-bottom: 0;
-    line-height: 21px;
-}
-
-.pms-form-field-wrapper label {
-    display: inline-block;
-    margin-right: 10px;
-}
-
 .pms-form-field-wrapper input,
 .pms-form-field-wrapper textarea,
 .pms-form-field-wrapper select {
@@ -697,6 +531,16 @@ body.post-type-pms-subscription #delete-action {
 /**************************************************/
 /* Members add new/edit page
 /**************************************************/
+#pms-form-edit-member .pms-form-field-user-name span {
+    display: block;
+    padding: 3px 5px;
+    background-color: #e8e8e8;
+    max-width: 350px;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    line-height: 21px;
+}
+
 .wp-list-table.member-subscriptions tr {
     transition: all 0.15s ease-in-out;
 }
@@ -732,15 +576,15 @@ body.post-type-pms-subscription #delete-action {
 .wp-list-table.member-subscriptions td,
 .wp-list-table.member-subscriptions th {
     position: relative;
-    padding: 10px 15px;
+    padding: 15px 25px;
     line-height: 28px;
 }
 
 .wp-list-table.member-subscriptions td select,
 .wp-list-table.member-subscriptions td input {
     position: absolute;
-    top: 9px;
-    left: 8px;
+    top: 14px;
+    left: 18px;
     width: 90%;
     font-size: 13px;
     height: 28px;
@@ -751,7 +595,7 @@ body.post-type-pms-subscription #delete-action {
 }
 
 .wp-list-table.member-subscriptions td select {
-    left: 7px;
+    left: 17px;
 }
 
 .wp-list-table.member-subscriptions td .pms-field-error {
@@ -787,36 +631,21 @@ body.post-type-pms-subscription #delete-action {
     width: 12%;
 }
 
-.wp-list-table.member-subscriptions tfoot,
-.wp-list-table.member-payments tfoot {
+.wp-list-table.member-subscriptions tfoot {
     display: none;
 }
 
 .wp-list-table.member-subscriptions td .spinner {
     position: absolute;
     z-index: 100;
-    right: 8px;
-    top: 10px;
+    right: 0;
+    top: 15px;
     visibility: visible;
     opacity: 0;
 }
 
-
-.wp-list-table.member-payments td,
-.wp-list-table.member-payments th {
-    position: relative;
-    padding: 10px 15px;
-    line-height: 28px;
-}
-
-
 #pms-form-add-new-member .row-actions {
     float: right;
-}
-
-#pms-form-add-new-member .row-actions,
-#pms-form-edit-member .row-actions {
-    left: 0;
 }
 
 #pms-form-add-new-member .tablenav,
@@ -829,11 +658,6 @@ body.post-type-pms-subscription #delete-action {
     position: relative;
     top: -3px;
     float: none;
-}
-
-#pms-form-add-new-member .tablenav.top,
-#pms-form-edit-member .tablenav.top {
-    height: 0;
 }
 
 #pms-form-add-new-member .tablenav .actions,
@@ -859,19 +683,6 @@ body.post-type-pms-subscription #delete-action {
 #pms-form-edit-member .tablenav .add-new-h2.disabled {
     color: #c1c1c1;
     background: #e0e0e0;
-}
-
-#pms-form-add-new-member-bulk .bulkactions {
-    padding: 0;
-}
-
-#pms_add_member_bulk_subscription_plan {
-    min-width: 250px;
-}
-
-#pms-form-add-new-member-bulk .column-user_id {
-    width: 5%;
-    text-align: center;
 }
 
 
@@ -920,25 +731,12 @@ body.post-type-pms-subscription #delete-action {
     box-sizing: border-box;
 }
 
-
-/**************************************************/
-/* Reports Page
-/**************************************************/
-#pms-form-reports {
-    max-width: 100%;
-}
-
-
 /* Add-Ons page */
 .pms-wrap.pms-add-ons-wrap {
     max-width: 100%;
 }
 
 .pms-add-on-user-messages{ display: none; }
-
-.pms-add-ons-wrap .plugin-card-bottom {
-    padding: 12px;
-}
 
 .pms-add-on-wrap .plugin-card-bottom:after {
     display: block;
@@ -957,7 +755,6 @@ body.post-type-pms-subscription #delete-action {
 
 .pms-add-on .pms-add-on-title {
     letter-spacing: -0.7px;
-    margin-top: 7px;
     margin-bottom: 7px;
 }
 
@@ -967,13 +764,12 @@ body.post-type-pms-subscription #delete-action {
 }
 
 .pms-add-on .pms-add-on-price {
-    font-size: 1.15em;
+    font-size: 1.1em;
     letter-spacing: -0.7px;
     margin: 14px 0 7px 0;
     padding-bottom: 7px;
     line-height: 23px;
     height: 28px;
-    opacity: 0.8;
 }
 
 .pms-add-on .pms-add-on-serial-number {
@@ -1024,6 +820,7 @@ body.post-type-pms-subscription #delete-action {
     top: 5px;
     right: 4px;
     box-shadow: none;
+    opacity: 0;
     transition: opacity 0.15s ease-in-out;
 }
 
@@ -1082,39 +879,6 @@ body.post-type-pms-subscription #delete-action {
     color: #c0392b;
 }
 
-
-/**************************************************/
-/* Uninstall Page
-/**************************************************/
-.pms-wrap.pms-uninstall-wrap {
-    max-width: 750px;
-}
-
-.pms-wrap.pms-uninstall-wrap .pms-admin-notice {
-    margin: 25px 0;
-}
-
-.pms-admin-notice.pms-error {
-    background: #fff;
-    border-left: 4px solid #fff;
-    -webkit-box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
-    box-shadow: 0 1px 1px 0 rgba(0,0,0,.1);
-    margin: 5px 15px 2px;
-    padding: 1px 12px;
-    border-left-color: #dc3232;
-}
-
-.pms-uninstall-thickbox-footer {
-    margin-top: 15px;
-    padding-top: 15px;
-    border-top: 1px solid #e1e1e1;
-}
-
-
-/* Add-On Bundle */
-.pms-add-on-bundle { padding: 3px; }
-.pms-add-on-bundle h3 { margin-top: 10px; }
-.pms-add-on-bundle .plugin-card-top { padding: 0 0 15px 0; text-align: center; }
 
 /**************************************************/
 /* Smaller screens

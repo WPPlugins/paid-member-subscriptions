@@ -9,7 +9,7 @@ Class PMS_Meta_Box_Content_Restriction extends PMS_Meta_Box {
      */
     public function init() {
         add_action( 'pms_output_content_meta_box_' . $this->post_type . '_' . $this->id, array( $this, 'output' ) );
-        add_action( 'pms_save_meta_box_' . $this->post_type, array( $this, 'save_data' ), 10, 2 );
+        add_action( 'pms_save_meta_box_' . $this->post_type, array( $this, 'save_data' ) );
     }
 
 
@@ -28,66 +28,20 @@ Class PMS_Meta_Box_Content_Restriction extends PMS_Meta_Box {
      * Function to validate the data and save it for this meta-box
      *
      */
-    public function save_data( $post_id, $post ) {
-
-        if( empty( $_POST['pmstkn'] ) || ! wp_verify_nonce( $_POST['pmstkn'], 'pms_meta_box_single_content_restriction_nonce' ) )
-            return;
-
-        /**
-         * Handle restriction rules
-         *
-         */
-        delete_post_meta( $post_id, 'pms-content-restrict-type' );
-        if( ! empty( $_POST['pms-content-restrict-type'] ) )
-            update_post_meta( $post_id, 'pms-content-restrict-type', sanitize_text_field( $_POST['pms-content-restrict-type'] ) );
-
-        
-        if( isset( $_POST['pms-content-restrict-user-status'] ) && $_POST['pms-content-restrict-user-status'] == 'loggedin' ) {
-
-            /* first we delete the rules */
-            delete_post_meta( $post_id, 'pms-content-restrict-subscription-plan' );
-
-            if( isset( $_POST['pms-content-restrict-subscription-plan'] ) )
-                foreach( $_POST['pms-content-restrict-subscription-plan'] as $subscription_plan_id ){
-
-                    $subscription_plan_id = (int)$subscription_plan_id;
-
-                    if( ! empty( $subscription_plan_id ) )
-                        add_post_meta( $post_id, 'pms-content-restrict-subscription-plan', $subscription_plan_id );
-
-                }
-        }
+    public function save_data( $post_id ) {
+        /* first we delete the rules */
+        delete_post_meta( $post_id, 'pms-content-restrict-subscription-plan' );
+        if( isset( $_POST['pms-content-restrict-subscription-plan'] ) )
+            foreach( $_POST['pms-content-restrict-subscription-plan'] as $subscription_id ){
+                add_post_meta( $post_id, 'pms-content-restrict-subscription-plan', $subscription_id );
+            }
 
         if( isset( $_POST['pms-content-restrict-user-status'] ) && $_POST['pms-content-restrict-user-status'] == 'loggedin' ){
             update_post_meta( $post_id, 'pms-content-restrict-user-status', 'loggedin' );
         }
         else{
-            delete_post_meta( $post_id, 'pms-content-restrict-user-status' );
+            delete_post_meta(  $post_id, 'pms-content-restrict-user-status' );
         }
-
-
-        /**
-         * Handle custom redirect URL
-         *
-         */
-        delete_post_meta( $post_id, 'pms-content-restrict-custom-redirect-url-enabled' );
-        if( isset( $_POST['pms-content-restrict-custom-redirect-url-enabled'] ) )
-            update_post_meta( $post_id, 'pms-content-restrict-custom-redirect-url-enabled', 'yes' );
-
-        update_post_meta( $post_id, 'pms-content-restrict-custom-redirect-url', ( ! empty( $_POST['pms-content-restrict-custom-redirect-url'] ) ? sanitize_text_field( $_POST['pms-content-restrict-custom-redirect-url'] ) : '' ) );
-
-
-        /**
-         * Handle custom messages
-         *
-         */
-        delete_post_meta( $post_id, 'pms-content-restrict-messages-enabled' );
-        if( isset( $_POST['pms-content-restrict-messages-enabled'] ) )
-            update_post_meta( $post_id, 'pms-content-restrict-messages-enabled', 'yes' );
-
-        update_post_meta( $post_id, 'pms-content-restrict-message-logged_out',  ( ! empty( $_POST['pms-content-restrict-message-logged_out'] )  ? $_POST['pms-content-restrict-message-logged_out'] : '' ) );
-        update_post_meta( $post_id, 'pms-content-restrict-message-non_members', ( ! empty( $_POST['pms-content-restrict-message-non_members'] ) ? $_POST['pms-content-restrict-message-non_members'] : '' ) );
-
     }
 
 }

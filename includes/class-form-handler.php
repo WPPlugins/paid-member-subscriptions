@@ -17,7 +17,6 @@ Class PMS_Form_Handler {
         add_action( 'init', array( __CLASS__, 'upgrade_subscription' ) );
         add_action( 'init', array( __CLASS__, 'renew_subscription' ) );
         add_action( 'init', array( __CLASS__, 'cancel_subscription') );
-        add_action( 'init', array( __CLASS__, 'retry_payment_subscription' ) );
         add_action( 'init', array( __CLASS__, 'recover_password_form') );
         add_action( 'init', array( __CLASS__, 'edit_profile' ) );
 
@@ -33,7 +32,8 @@ Class PMS_Form_Handler {
      * Handles data sent from the register form
      *
      */
-    public static function register_form() {
+    public static function register_form()
+    {
 
         // Check nonce
         if (!isset($_POST['pmstkn']) || !wp_verify_nonce($_POST['pmstkn'], 'pms_register_form_nonce'))
@@ -71,7 +71,7 @@ Class PMS_Form_Handler {
 
         if (isset($_POST['user_email'])) {
 
-            $user_email = sanitize_email(trim($_POST['user_email']));
+            $user_email = sanitize_text_field(trim($_POST['user_email']));
 
             if (empty($user_email))
                 pms_errors()->add('user_email', __('Please enter an e-mail address.', 'paid-member-subscriptions'));
@@ -134,23 +134,23 @@ Class PMS_Form_Handler {
 
         if (isset($_POST['subscription_plans'])) {
 
-            if (is_array( $_POST['subscription_plans'] )) {
+            if (is_array(trim($_POST['subscription_plans']))) {
                 foreach ($_POST['subscription_plans'] as $subscription_plan_id)
-                    $subscriptions[] = (int)trim( $subscription_plan_id );
+                    $subscriptions[] = $subscription_plan_id;
             } else {
-                $subscriptions[] = (int)trim( $_POST['subscription_plans'] );
+                $subscriptions[] = trim($_POST['subscription_plans']);
             }
 
         }
 
         // Set data
         $user_data = array(
-            'user_login'    => (isset($user_login) ? $user_login : trim($_POST['user_login'])),
-            'user_email'    => (isset($user_email) ? $user_email : trim($_POST['user_email'])),
-            'first_name'    => (isset($_POST['first_name']) ? trim($_POST['first_name']) : ''),
-            'last_name'     => (isset($_POST['last_name']) ? trim($_POST['last_name']) : ''),
-            'user_pass'     => (isset($pass1) ? $pass1 : $_POST['pass1']),
-            'role'          => get_option('default_role'),
+            'user_login' => (isset($user_login) ? $user_login : trim($_POST['user_login'])),
+            'user_email' => (isset($user_email) ? $user_email : trim($_POST['user_email'])),
+            'first_name' => (isset($_POST['first_name']) ? trim($_POST['first_name']) : ''),
+            'last_name' => (isset($_POST['last_name']) ? trim($_POST['last_name']) : ''),
+            'user_pass' => (isset($pass1) ? $pass1 : $_POST['pass1']),
+            'role' => (!empty($subscriptions) ? pms_get_subscription_plan_user_role($subscriptions[0]) : get_option('default_role')),
             'subscriptions' => (isset($subscriptions) ? $subscriptions : array())
         );
 
@@ -176,7 +176,7 @@ Class PMS_Form_Handler {
             // register member data only if there are active subscriptions and "subscription_plans" register shortcode param != "none"
             $registered = self::register_member_data($user_data);
 
-            // Add payment and redirect
+        // Add payment and redirect
             if ($registered) {
                 if (self::register_payment($user_data)) {
                     wp_redirect(self::get_redirect_url());
@@ -218,14 +218,14 @@ Class PMS_Form_Handler {
         // Check to see if the subscription plan exists and is active
         else {
 
-            $subscription_plan = pms_get_subscription_plan( (int)trim( $post_data['subscription_plans'] ) );
+            $subscription_plan = pms_get_subscription_plan( trim( $post_data['subscription_plans'] ) );
 
             if( !$subscription_plan->is_valid() || !$subscription_plan->is_active() )
                 pms_errors()->add( 'subscription_plans', __( 'The selected subscription plan does not exist or is inactive.', 'paid-member-subscriptions' ) );
 
         }
 
-        if( count( pms_errors()->get_error_messages() ) > 0 )
+        if( count( pms_errors()->get_error_messages( 'subscription_plans' ) ) > 0 )
             return false;
         else
             return true;
@@ -285,7 +285,7 @@ Class PMS_Form_Handler {
         }
 
         // Do nothing if we have errors
-        if( count( pms_errors()->get_error_messages() ) > 0 )
+        if( count( pms_errors()->get_error_messages('subscription_plans') ) > 0 )
             return false;
 
 
@@ -298,7 +298,7 @@ Class PMS_Form_Handler {
                 $status = 'pending';
             }
 
-            $member->add_subscription( $subscription_plan->id, date('Y-m-d H:i:s'), $subscription_plan->get_expiration_date(), $status );
+            $member->add_subscription( $subscription_plan->id, date('Y-m-d 23:59:59'), $subscription_plan->get_expiration_date(), $status );
         }
 
         // If all good return true, so we know everything went as planned
@@ -344,7 +344,7 @@ Class PMS_Form_Handler {
         }
 
         // Get settings
-        $settings          = get_option( 'pms_settings' );
+        $settings = get_option( 'pms_settings' );
         $payments_settings = $settings['payments'];
 
         // Add payment to the db and also to the payment_data
@@ -357,19 +357,9 @@ Class PMS_Form_Handler {
             'amount'         => $amount,
             'sign_up_amount' => null,
             'user_data'      => $user_data,
-            'currency'       => ( isset( $payments_settings['currency'] ) ? $payments_settings['currency'] : 'USD' ),
             'redirect_url'   => self::get_redirect_url(),
             'form_location'  => self::get_request_form_location()
         ), $payments_settings );
-
-
-        /*
-         * Action that fires just before sending the user to the payment processor
-         *
-         * @param array $payment_data
-         *
-         */
-        do_action( 'pms_register_payment', $payment_data );
 
 
         // Check amount after discount code is applied
@@ -383,18 +373,13 @@ Class PMS_Form_Handler {
          */
         if ( isset( $_POST['pay_gate'] ) && !empty( $_POST['pay_gate'] ) ) {
 
-            $payment_gateway = sanitize_text_field( $_POST['pay_gate'] );
+            $payment_gateway = trim( $_POST['pay_gate'] );
 
-            pms_to_gateway( $payment_gateway, $payment_data );
-
+            do_action( 'pms_process_payment_' . $payment_gateway, $payment_data, $payments_settings );
         }
 
-        // Check if there are any errors
-        if ( count( pms_errors()->get_error_codes() ) > 0 )
-            return false;
-        else
-            return true;
-
+        // Return true if all went well
+        return true;
     }
 
 
@@ -423,15 +408,6 @@ Class PMS_Form_Handler {
             pms_errors()->add( 'subscription_plans', __( 'You are already a member.', 'paid-member-subscriptions' ) );
             return;
         }
-
-
-        // Extra validations
-        do_action( 'pms_new_subscription_form_validation', $_POST );
-
-        // Stop if there are errors
-        if ( count( pms_errors()->get_error_codes() ) > 0 )
-            return;
-
 
         $member_data = self::get_request_member_data();
 
@@ -464,14 +440,6 @@ Class PMS_Form_Handler {
             if( !self::validate_subscription_plans($_POST) )
                 return;
 
-            // Extra validations
-            do_action('pms_upgrade_subscription_form_validation', $_POST );
-
-            // Stop if there are errors
-            if ( count( pms_errors()->get_error_codes() ) > 0 )
-                return;
-
-
             // Get user id
             $member_data = self::get_request_member_data();
 
@@ -482,10 +450,8 @@ Class PMS_Form_Handler {
         }
 
         // Redirect to current page and remove all query arguments
-        if( isset( $_POST['pms_redirect_back'] ) ) {
+        if( isset( $_POST['pms_redirect_back'] ) )
             wp_redirect( esc_url( remove_query_arg( array( 'pms-action', 'subscription_plan', 'pmstkn' ), pms_get_current_page_url()) ));
-            exit;
-        }
 
     }
 
@@ -504,17 +470,11 @@ Class PMS_Form_Handler {
         if( !is_user_logged_in() )
             return;
 
+
         // Renew subscription
         if( isset( $_POST['pms_renew_subscription'] ) ) {
 
             if( !self::validate_subscription_plans($_POST) )
-                return;
-
-            // Extra validations
-            do_action('pms_renew_subscription_form_validation', $_POST );
-
-            // Stop if there are errors
-            if ( count( pms_errors()->get_error_codes() ) > 0 )
                 return;
 
 
@@ -527,10 +487,8 @@ Class PMS_Form_Handler {
         }
 
         // Redirect to current page and remove all query arguments
-        if( isset( $_POST['pms_redirect_back'] ) ) {
+        if( isset( $_POST['pms_redirect_back'] ) )
             wp_redirect( esc_url( pms_get_current_page_url( true ) ));
-            exit;
-        }
 
     }
 
@@ -555,26 +513,16 @@ Class PMS_Form_Handler {
         // Remove subscription if confirm button was pressed
         if( isset( $_REQUEST['pms_confirm_cancel_subscription'] ) ) {
 
-            // Extra validations
-            do_action('pms_cancel_subscription_form_validation', $_POST );
-
-            // Stop if there are errors
-            if ( count( pms_errors()->get_error_codes() ) > 0 )
-                return;
-
-
             $member_data = self::get_request_member_data();
             $member      = pms_get_member( $member_data['user_id'] );
 
-            $subscription_plan_id = (int)trim( $_POST['subscription_plans'] );
-
             // Optional checks to confirm cancellation, besides the user driven one
-            $confirm_remove_subscription = apply_filters( 'pms_confirm_cancel_subscription', true, $member->user_id, $subscription_plan_id );
+            $confirm_remove_subscription = apply_filters( 'pms_confirm_cancel_subscription', true, $member->user_id, trim( $_POST['subscription_plans'] ) );
 
             // If all is good remove the subscription, if not send an error
             if( true == $confirm_remove_subscription ) {
 
-                if( $member->remove_subscription( $subscription_plan_id ) ) {
+                if( $member->remove_subscription( trim( $_POST['subscription_plans'] ) ) ) {
                     pms_success()->add( 'subscription_plans', apply_filters( 'pms_cancel_subscription_success', __( 'Your subscription has been successfully removed.', 'paid-member-subscriptions' ) ) );
                 }
 
@@ -591,61 +539,8 @@ Class PMS_Form_Handler {
         }
 
         // Redirect to current page and remove all query arguments
-        if( isset( $_REQUEST['pms_redirect_back'] ) ) {
+        if( isset( $_REQUEST['pms_redirect_back'] ) )
             wp_redirect( esc_url( remove_query_arg( array( 'pms-action', 'subscription_plan', 'pmstkn' ), pms_get_current_page_url()) ));
-            exit;
-        }
-
-    }
-
-
-    /*
-     * Executes when a member retries a payment for a pending subscription
-     *
-     */
-    public static function retry_payment_subscription() {
-
-        // Verify nonce
-        if( !isset( $_REQUEST['pmstkn'] ) || !wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_retry_payment_subscription' ) )
-            return;
-
-        // Just in case, do not let logged out users get here
-        if( !is_user_logged_in() )
-            return;
-
-
-        // Renew subscription
-        if( isset( $_POST['pms_confirm_retry_payment_subscription'] ) ) {
-
-            if( !self::validate_subscription_plans($_POST) )
-                return;
-
-            // Extra validations
-            do_action('pms_retry_payment_subscription_form_validation', $_POST );
-
-            // Stop if there are errors
-            if ( count( pms_errors()->get_error_codes() ) > 0 )
-                return;
-
-
-            // Get member data
-            $member_data = self::get_request_member_data();
-
-            $member = pms_get_member( $member_data['user_id'] );
-            $member_subscription = $member->get_subscription( trim($_POST['subscription_plans']) );
-
-            if( $member_subscription['status'] != 'pending' )
-                return;
-
-            self::register_payment( $member_data );
-
-        }
-
-        // Redirect to current page and remove all query arguments
-        if( isset( $_POST['pms_redirect_back'] ) ) {
-            wp_redirect( esc_url( pms_get_current_page_url( true ) ));
-            exit;
-        }
 
     }
 
@@ -674,17 +569,11 @@ Class PMS_Form_Handler {
         $member            = pms_get_member( $user_data['user_id'] );
         $subscription_plan = $user_data['subscription'];
 
+
         // Handle each location separately
         switch( self::get_request_form_location() ) {
 
-            // default register form
             case 'register':
-            // new subscription
-            case 'new_subscription':
-            // register form E-mail Confirmation compatibility
-            case 'register_email_confirmation':
-            // retry payments
-            case 'retry_payment':
 
                 // Complete the payment if it exists
                 if( isset( $payment_data_or_user_data['payment_id'] ) ) {
@@ -693,7 +582,7 @@ Class PMS_Form_Handler {
 
                     $payment = pms_get_payment( $payment_id );
 
-                    $payment->update( array( 'status' => 'completed' ) );
+                    $payment->update_status( 'completed' );
 
                 }
 
@@ -701,7 +590,7 @@ Class PMS_Form_Handler {
                 $member_subscription = $member->get_subscription( $subscription_plan->id );
 
                 if( !empty( $member_subscription ) && $member_subscription['status'] != 'active' ) {
-                    $member->update_subscription( $member_subscription['subscription_plan_id'], $member_subscription['start_date'], $subscription_plan->get_expiration_date(), 'active' );
+                    $member->update_subscription( $member_subscription['subscription_plan_id'], $member_subscription['start_date'], $member_subscription['expiration_date'], 'active' );
                 }
 
                 break;
@@ -726,7 +615,7 @@ Class PMS_Form_Handler {
                         do_action( 'pms_free_subscription_before_upgrade_subscription', $member_subscription->id );
 
                         $member->remove_subscription( $member_subscription->id );
-                        $member->add_subscription( $subscription_plan->id, date('Y-m-d H:i:s'), $subscription_plan->get_expiration_date(), 'active' );
+                        $member->add_subscription( $subscription_plan->id, date('Y-m-d 23:59:59'), $subscription_plan->get_expiration_date(), 'active' );
 
                         do_action( 'pms_free_subscription_after_upgrade_subscription', $member_subscription->id );
                     }
@@ -737,17 +626,6 @@ Class PMS_Form_Handler {
 
             // Renewing a subscription that is free
             case 'renew_subscription':
-
-                // Complete the payment if it exists
-                if( isset( $payment_data_or_user_data['payment_id'] ) ) {
-
-                    $payment_id = $payment_data_or_user_data['payment_id'];
-
-                    $payment = pms_get_payment( $payment_id );
-
-                    $payment->update( array( 'status' => 'completed' ) );
-
-                }
 
                 $member_subscription = $member->get_subscription( $subscription_plan->id );
 
@@ -776,7 +654,7 @@ Class PMS_Form_Handler {
 
             if( is_wp_error($user) ) {
 
-                $redirect_to   = esc_url( $_POST['pms_redirect'] );
+                $redirect_to = trim($_POST['pms_redirect']);
 
                 $error_code    = $user->get_error_code();
                 $error_message = $user->get_error_message( $error_code );
@@ -810,8 +688,8 @@ Class PMS_Form_Handler {
     public static function get_request_member_data( $user_id = 0 ) {
 
         $member_id          = ( !empty( $user_id ) ? $user_id : pms_get_current_user_id() );
-        $subscription_plans = array( (int)trim( $_POST['subscription_plans'] ) );
-        $user_email         = ( isset($_REQUEST['user_email']) ? sanitize_email( trim( $_REQUEST['user_email'] ) ) : '' );
+        $subscription_plans = array( trim( $_POST['subscription_plans'] ) );
+        $user_email         = ( isset($_REQUEST['user_email']) ? trim($_REQUEST['user_email']) : '' );
 
         if( empty($user_email) ) {
             $user_data = get_userdata( $member_id );
@@ -868,10 +746,6 @@ Class PMS_Form_Handler {
             if( wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_cancel_subscription' ) )
                 $location = 'cancel_subscription';
 
-            // Retry subscription payment
-            if( wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_retry_payment_subscription' ) )
-                $location = 'retry_payment';
-
         }
 
         return apply_filters( 'pms_request_form_location', $location, $_REQUEST );
@@ -903,13 +777,17 @@ Class PMS_Form_Handler {
                 break;
 
             case 'upgrade_subscription':
-            case 'renew_subscription':
-            case 'new_subscription':
-            case 'retry_payment':
                 $url = pms_get_current_page_url( true );
 
                 // Add success message
-                $url = add_query_arg( array( 'pms_gateway_payment_action' => base64_encode( $location ) ), $url );
+                $url = add_query_arg( array( 'pms_gateway_payment_action' => base64_encode('upgrade_subscription') ), $url );
+                break;
+
+            case 'renew_subscription':
+                $url = pms_get_current_page_url( true );
+
+                // Add success message
+                $url = add_query_arg( array( 'pms_gateway_payment_action' => base64_encode('renew_subscription') ), $url );
                 break;
 
         }
@@ -917,7 +795,6 @@ Class PMS_Form_Handler {
         return apply_filters( 'pms_get_redirect_url', $url, $location );
 
     }
-
 
     /*
      * Handles data sent from the recover password form
@@ -934,7 +811,7 @@ Class PMS_Form_Handler {
             if( !isset( $_POST['pmstkn'] ) || ( !wp_verify_nonce( $_POST['pmstkn'], 'pms_recover_password_form_nonce') ) )
                 return;
 
-            $username_email = sanitize_text_field( $_POST['pms_username_email'] );
+            $username_email = sanitize_text_field(trim( $_POST['pms_username_email'] ));
 
             if( empty( $username_email ) )
                 pms_errors()->add( 'pms_username_email', __( 'Please enter a username or email address.', 'paid-member-subscriptions' ) );
@@ -959,9 +836,6 @@ Class PMS_Form_Handler {
 
             }
 
-            // Extra validation
-            do_action( 'pms_recover_password_form_validation', $_POST );
-
             //If entered username or email is valid (no errors), email the password reset confirmation link
             if ( count( pms_errors()->get_error_codes() ) == 0 ) {
 
@@ -969,16 +843,17 @@ Class PMS_Form_Handler {
                     $requestedUserID = $user->ID;
                     $requestedUserLogin = $user->user_login;
                     $requestedUserEmail = $user->user_email;
+                    $requestedUserNicename = $user->user_nicename;
 
                     //search if there is already an activation key present, if not create one
                     $key = pms_retrieve_activation_key( $requestedUserLogin );
 
                     //Confirmation link email content
-                    $recoveruserMailMessage1 = sprintf(__('Someone requested that the password be reset for the following account: <b>%1$s</b><br/><br/>If this was a mistake, just ignore this email and nothing will happen.<br/>To reset your password, visit the following link: %2$s', 'paid-member-subscriptions'), $username_email, '<a href="' . esc_url(add_query_arg(array('loginName' => urlencode( $requestedUserLogin ), 'key' => $key), pms_get_current_page_url())) . '">' . esc_url(add_query_arg(array('loginName' => urlencode( $requestedUserLogin ), 'key' => $key), pms_get_current_page_url())) . '</a>');
+                    $recoveruserMailMessage1 = sprintf(__('Someone requested that the password be reset for the following account: <b>%1$s</b><br/><br/>If this was a mistake, just ignore this email and nothing will happen.<br/>To reset your password, visit the following link: %2$s', 'paid-member-subscriptions'), $username_email, '<a href="' . esc_url(add_query_arg(array('loginName' => $requestedUserNicename, 'key' => $key), pms_get_current_page_url())) . '">' . esc_url(add_query_arg(array('loginName' => $requestedUserNicename, 'key' => $key), pms_get_current_page_url())) . '</a>');
                     $recoveruserMailMessage1 = apply_filters('pms_recover_password_message_content_sent_to_user1', $recoveruserMailMessage1, $requestedUserID, $requestedUserLogin, $requestedUserEmail);
 
                     //Confirmation link email title
-                    $recoveruserMailMessageTitle1 = sprintf(__('Password Reset from "%s"', 'paid-member-subscriptions'), $blogname = wp_specialchars_decode(get_option('blogname'), ENT_QUOTES));
+                    $recoveruserMailMessageTitle1 = sprintf(__('Password Reset from "%1$s"', 'paid-member-subscriptions'), $blogname = wp_specialchars_decode(get_option('blogname'), ENT_QUOTES));
                     $recoveruserMailMessageTitle1 = apply_filters('pms_recover_password_message_title_sent_to_user1', $recoveruserMailMessageTitle1, $requestedUserLogin);
 
                     //we add this filter to enable html encoding
@@ -1006,7 +881,7 @@ Class PMS_Form_Handler {
 
 
         // If the user clicked the email confirmation link, make the verifications and change password
-        if ( !empty($_GET['loginName']) && !empty($_GET['key']) ) {
+        if ( isset($_GET['loginName']) && isset($_GET['key']) ) {
 
             //Check new password form nonce;
             if( !isset( $_POST['pmstkn'] ) || ( !wp_verify_nonce( $_POST['pmstkn'], 'pms_new_password_form_nonce') ) )
@@ -1015,15 +890,14 @@ Class PMS_Form_Handler {
             //check if the new password form was submitted
             if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) ) {
 
-                $new_pass    = trim($_POST['pms_new_password']);
+                $new_pass = trim($_POST['pms_new_password']);
                 $repeat_pass = trim($_POST['pms_repeat_password']);
-
                 if ($new_pass != $repeat_pass )
                     pms_errors()->add('pms_repeat_password',__( 'The entered passwords don\'t match! Please try again.', 'paid-member-subscriptions'));
 
-                $loginName = sanitize_user( $_GET['loginName'] );
-                $key       = sanitize_text_field( $_GET['key'] );
-                $user      = get_user_by('login', $loginName);
+                $loginName = trim( $_GET['loginName'] );
+                $key = trim( $_GET['key'] );
+                $user = get_user_by('login', $loginName);
 
                 if ( ( count( pms_errors()->get_error_codes() ) == 0 ) && is_object($user) && ($user->user_activation_key == $key) ) {
                     do_action( 'pms_password_reset', $user->ID, $new_pass );
@@ -1064,7 +938,7 @@ Class PMS_Form_Handler {
 
         if( isset( $_POST['user_email'] ) ) {
 
-            $user_email = sanitize_email( $_POST['user_email'] );
+            $user_email = sanitize_text_field( trim($_POST['user_email']) );
 
             if( empty( $user_email ) )
                 pms_errors()->add( 'user_email', __( 'Please enter an e-mail address.', 'paid-member-subscriptions' ) );
@@ -1088,8 +962,8 @@ Class PMS_Form_Handler {
         /*
          * First name and last name
          */
-        $user_first_name = ( isset( $_POST['first_name'] ) ? sanitize_text_field( $_POST['first_name'] ) : '' );
-        $user_last_name  = ( isset( $_POST['last_name'] )  ? sanitize_text_field( $_POST['last_name'] ) : '' );
+        $user_first_name = ( isset( $_POST['first_name'] ) ? strip_tags( trim( $_POST['first_name'] ) ) : '' );
+        $user_last_name  = ( isset( $_POST['last_name'] ) ? strip_tags( trim( $_POST['last_name'] ) ) : '' );
 
 
         /*
@@ -1115,9 +989,6 @@ Class PMS_Form_Handler {
             }
 
         }
-
-        // Extra validation
-        do_action( 'pms_edit_profile_form_validation', $_POST );
 
 
         // Stop if there are errors

@@ -45,13 +45,6 @@ jQuery( function($) {
     };
 
 
-    if( $.fn.chosen != undefined ) {
-
-        $('.pms-chosen').chosen();
-
-    }
-
-
     /*
      * Function that checks to see if any field from a row is empty
      *

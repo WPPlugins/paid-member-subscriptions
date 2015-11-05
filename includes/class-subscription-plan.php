@@ -2,76 +2,22 @@
 
 Class PMS_Subscription_Plan {
 
-    /**
-     * Subscription plan id
-     *
-     * @access public
-     * @var int
-     */
     public $id;
 
-    /**
-     * Subscription plan name
-     *
-     * @access public
-     * @var string
-     */
     public $name;
 
-    /**
-     * Subscription plan description
-     *
-     * @access public
-     * @var string
-     */
     public $description;
 
-    /**
-     * Subscription plan price
-     *
-     * @access public
-     * @var int
-     */
     public $price;
 
-    /**
-     * Subscription plan status
-     *
-     * @access public
-     * @var string
-     */
     public $status;
 
-    /**
-     * Subscription plan duration
-     *
-     * @access public
-     * @var int
-     */
     public $duration;
 
-    /**
-     * Subscription plan duration unit
-     *
-     * @access public
-     * @var string
-     */
     public $duration_unit;
 
-    /**
-     * Subscription plan user role
-     *
-     * @access public
-     * @var string
-     */
     public $user_role;
 
-    /**
-     * Parent subscription plan
-     *
-     * @access public
-     * @var string
-     */
     public $top_parent;
 
 
@@ -111,7 +57,7 @@ Class PMS_Subscription_Plan {
         if( !$post_subscription )
             return null;
 
-        $this->id   = (int)$post_subscription->ID;
+        $this->id = $post_subscription->ID;
         $this->name = $post_subscription->post_title;
 
 

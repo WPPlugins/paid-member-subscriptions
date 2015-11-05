@@ -4,13 +4,11 @@
      */
 ?>
 
-<?php do_action( 'pms_view_meta_box_subscription_details_top', $subscription_plan->id ); ?>
-
 <div class="pms-meta-box-field-wrapper">
 
     <label for="pms-subscription-plan-description" class="pms-meta-box-field-label"><?php echo __( 'Description', 'paid-member-subscriptions' ); ?></label>
 
-    <textarea id="pms-subscription-plan-description" name="pms_subscription_plan_description" class="widefat" placeholder="<?php echo __( 'Write description', 'paid-member-subscriptions' ); ?>"><?php echo esc_html( $subscription_plan->description ); ?></textarea>
+    <textarea id="pms-subscription-plan-description" name="pms_subscription_plan_description" class="widefat" placeholder="<?php echo __( 'Write description', 'paid-member-subscriptions' ); ?>"><?php echo $subscription_plan->description; ?></textarea>
     <p class="description"><?php echo __( 'A description for this subscription plan. This will be displayed on the register form.', 'paid-member-subscriptions' ); ?></p>
 
 </div>
@@ -37,7 +35,7 @@
 
     <label for="pms-subscription-plan-price" class="pms-meta-box-field-label"><?php echo __( 'Price', 'paid-member-subscriptions' ); ?></label>
 
-    <input type="text" id="pms-subscription-plan-price" name="pms_subscription_plan_price" class="small" value="<?php echo esc_attr( $subscription_plan->price ); ?>" /> <?php echo (!empty( $settings['payments']['currency'] )) ? esc_html( $settings['payments']['currency'] ) : '' ?>
+    <input type="text" id="pms-subscription-plan-price" name="pms_subscription_plan_price" class="small" value="<?php echo $subscription_plan->price; ?>" /> <?php echo (!empty( $settings['payments']['currency'] )) ? $settings['payments']['currency'] : '' ?>
 
     <p class="description"><?php echo __( 'Amount you want to charge people who join this plan. Leave 0 if you want this plan to be free.', 'paid-member-subscriptions' ); ?></p>
 
@@ -72,12 +70,10 @@
         ?>
 
         <?php foreach( pms_get_user_role_names() as $role_slug => $role_name ): ?>
-            <option value="<?php echo esc_attr( $role_slug ); ?>" <?php selected( $role_slug, $subscription_plan->user_role, true); ?> ><?php echo esc_html( $role_name ); ?></option>
+            <option value="<?php echo $role_slug; ?>" <?php selected( $role_slug, $subscription_plan->user_role, true); ?> ><?php echo $role_name; ?></option>
         <?php endforeach; ?>
 
     </select>
     <p class="description"><?php echo __( 'Select which user role to associate with this subscription plan.', 'paid-member-subscriptions' ); ?></p>
 
 </div>
-
-<?php do_action( 'pms_view_meta_box_subscription_details_bottom', $subscription_plan->id ); ?>

@@ -140,19 +140,15 @@
      * Add user role to a member when the member gets subscribed to a new subscription plan
      *
      */
-    function pms_member_add_user_role( $db_action_result, $user_id, $subscription_plan_id, $start_date, $expiration_date, $status ) {
+    function pms_member_add_user_role( $insert_result, $user_id, $subscription_plan_id, $start_date, $expiration_date, $status ) {
 
-        if( !$db_action_result )
-            return;
-
-        if( $status != 'active' )
+        if( !$insert_result )
             return;
 
         pms_add_user_role( $user_id, get_post_meta( $subscription_plan_id, 'pms_subscription_plan_user_role', true ) );
 
     }
     add_action( 'pms_member_add_subscription', 'pms_member_add_user_role', 10, 6 );
-    add_action( 'pms_member_update_subscription', 'pms_member_add_user_role', 10, 6 );
 
 
     /*
@@ -166,7 +162,7 @@
 
         $member = pms_get_member($user_id);
 
-        $subscription_plan_user_role = pms_get_user_roles_by_plan_ids( $subscription_plan_id );
+        $subscription_plan_user_role = get_post_meta( $subscription_plan_id, 'pms_subscription_plan_user_role', true );
 
         if( in_array( $subscription_plan_user_role, pms_get_user_roles_by_plan_ids( $member->get_subscriptions_ids() ) ) )
             return;
@@ -175,26 +171,3 @@
 
     }
     add_action( 'pms_member_remove_subscription', 'pms_member_remove_user_role', 10, 3 );
-
-
-    /*
-     * Removes a user role and adds a new one when the a member gets a subscription replaced with another one
-     *
-     */
-    function pms_member_replace_user_role( $update_result, $user_id, $new_subscription_plan_id, $old_subscription_plan_id ) {
-
-        if( !$update_result )
-            return;
-
-        // Remove the member's user role corresponding to the old subscription plan
-        pms_member_remove_user_role( $update_result, $user_id, $old_subscription_plan_id );
-
-        // Add new role based on the new subscription plan the user has
-        $member       = pms_get_member( $user_id );
-        $subscription = $member->get_subscription( $new_subscription_plan_id );
-
-        if( $subscription['status'] == 'active' )
-            pms_add_user_role( $user_id, pms_get_user_roles_by_plan_ids( $new_subscription_plan_id ) );
-
-    }
-    add_action( 'pms_member_replace_subscription', 'pms_member_replace_user_role', 10, 4 );

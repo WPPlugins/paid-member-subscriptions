@@ -9,8 +9,6 @@
 
 <form id="pms_<?php echo $form_name; ?>-form" class="pms-form" method="POST">
 
-    <?php do_action( 'pms_' . $form_name . '_form_top', $atts ); ?>
-
     <?php wp_nonce_field( 'pms_' . $form_name . '_form_nonce', 'pmstkn' ); ?>
 
     <ul class="pms-form-fields-wrapper">
@@ -117,10 +115,13 @@
                 echo $subscription_plans_field;
         ?>
 
+
+        <?php do_action( 'pms_' . $form_name . '_form_bottom', $atts ); ?>
+
+
+        <li>
+            <input name="pms_<?php echo $form_name; ?>" type="submit" value="<?php echo apply_filters( 'pms_' . $form_name . '_form_submit_text', __( 'Register', 'paid-member-subscriptions' ) ); ?>" />
+        </li>
     </ul>
-
-    <?php do_action( 'pms_' . $form_name . '_form_bottom', $atts ); ?>
-
-    <input name="pms_<?php echo $form_name; ?>" type="submit" value="<?php echo apply_filters( 'pms_' . $form_name . '_form_submit_text', __( 'Register', 'paid-member-subscriptions' ) ); ?>" />
 
 </form>

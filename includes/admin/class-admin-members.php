@@ -7,12 +7,7 @@
  */
 Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
 
-    /**
-     * Request data
-     *
-     * @access public
-     * @var array
-     */
+
     public $request_data = array();
 
 
@@ -50,22 +45,7 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
     public function admin_scripts() {
 
         wp_enqueue_script( 'jquery-ui-datepicker' );
-        wp_enqueue_style('jquery-style', 'https://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
-
-        global $wp_scripts;
-
-        // Try to detect if chosen has already been loaded
-        $found_chosen = false;
-
-        foreach( $wp_scripts as $wp_script ) {
-            if( !empty( $wp_script['src'] ) && strpos($wp_script['src'], 'chosen') !== false )
-                $found_chosen = true;
-        }
-
-        if( !$found_chosen ) {
-            wp_enqueue_script( 'pms-chosen', PMS_PLUGIN_DIR_URL . 'assets/libs/chosen/chosen.jquery.min.js', array( 'jquery' ), PMS_VERSION );
-            wp_enqueue_style( 'pms-chosen', PMS_PLUGIN_DIR_URL . 'assets/libs/chosen/chosen.css', array(), PMS_VERSION );
-        }
+        wp_enqueue_style('jquery-style', 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
 
     }
 
@@ -89,7 +69,6 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
             $member = pms_get_member( $request_data['member_id'] );
 
 
-
         /*
          * Remove a subscription plan from the member
          */
@@ -107,40 +86,6 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
                 $redirect_url = remove_query_arg( array( 'pms-action', 'member_id' ), $redirect_url );
 
             wp_safe_redirect( $redirect_url );
-
-        }
-
-
-        /*
-         * Bulk add subscription plan to users
-         */
-        if( $action == 'add_new_members_bulk' ) {
-
-            if( !empty( $this->request_data['subscription_plan_id'] ) && trim( $this->request_data['subscription_plan_id'] ) != -1 && !empty( $this->request_data['users'] ) ) {
-
-                // Get subscription plan object
-                $subscription_plan = pms_get_subscription_plan( trim( $this->request_data['subscription_plan_id'] ) );
-
-                $added_members_count = 0;
-
-                // Loop through every user id from the request
-                foreach( $this->request_data['users'] as $user_id ) {
-
-                    // Get member object
-                    $member = pms_get_member( $user_id );
-
-                    if( $member->is_member() )
-                        continue;
-
-                    $member->add_subscription( $subscription_plan->id, date('Y-m-d H:i:s'), $subscription_plan->get_expiration_date(), 'active' );
-                    $added_members_count++;
-
-                }
-
-                if( $added_members_count != 0 )
-                    $this->add_admin_notice( sprintf( __( '%d members successfully added.', 'paid-member-subscriptions' ), $added_members_count ), 'updated' );
-
-            }
 
         }
 
@@ -360,11 +305,6 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
 
             include_once 'views/view-page-members-add-new.php';
 
-        // Display the add new bulk table
-        elseif( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'add_new_members_bulk' )
-
-            include_once 'views/view-page-members-add-new-bulk.php';
-
         // Display the edit member form
         elseif( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'edit_member' && isset( $_REQUEST['member_id'] ) && !empty( $_REQUEST['member_id'] ) )
 
@@ -377,49 +317,35 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
     }
 
 
-    /**
+    /*
      * Method that returns the formatted expiration date of a subscription plan
      *
      */
     public function ajax_populate_expiration_date() {
 
-        $subscription_plan_id = (int)trim( $_POST['subscription_plan_id'] );
+        $subscription_plan_id = trim( $_POST['subscription_plan_id'] );
 
-        if( ! empty( $subscription_plan_id ) ) {
+        $subscription_plan = pms_get_subscription_plan( $subscription_plan_id );
 
-            $subscription_plan = pms_get_subscription_plan( $subscription_plan_id );
-
-            echo pms_sanitize_date( $subscription_plan->get_expiration_date() );
-
-        } else
-            echo '';
+        echo pms_sanitize_date( $subscription_plan->get_expiration_date() );
 
         wp_die();
 
     }
 
 
-    /**
+    /*
      * Add / update a member subscription plan with ajax
      *
      */
     public function ajax_member_add_update_subscription() {
 
-        if( empty( $_POST['user_id'] ) )
-            return;
-
-        if( empty( $_POST['subscription_plan_id'] ) )
-            return;
-
-        if( empty( $_POST['status'] ) )
-            return;
-
         // Get post data
-        $user_id              = (int)trim($_POST['user_id']);
-        $subscription_plan_id = (int)trim($_POST['subscription_plan_id']);
-        $start_date           = ( ! empty( $_POST['start_date'] )      ? sanitize_text_field( $_POST['start_date'] ) : '' );
-        $expiration_date      = ( ! empty( $_POST['expiration_date'] ) ? sanitize_text_field( $_POST['expiration_date'] ) : '' );
-        $status               = sanitize_text_field( $_POST['status'] );
+        $user_id              = trim($_POST['user_id']);
+        $subscription_plan_id = trim($_POST['subscription_plan_id']);
+        $start_date           = trim($_POST['start_date']);
+        $expiration_date      = trim($_POST['expiration_date']);
+        $status               = trim($_POST['status']);
 
         // Get member
         $member = pms_get_member( $user_id );
@@ -487,23 +413,11 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
      */
 	public function add_screen_options() {
 
-        if( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'add_new_members_bulk' ) {
-
-            $args = array(
-                'label' => 'Users per page',
-                'default' => 10,
-                'option' => 'pms_users_per_page'
-            );
-
-        } else {
-
-            $args = array(
-                'label' => 'Members per page',
-                'default' => 10,
-                'option' => 'pms_members_per_page'
-            );
-
-        }
+		$args = array(
+			'label' => 'Members per page',
+			'default' => 10,
+			'option' => 'pms_members_per_page'
+		);
 
 		add_screen_option( 'per_page', $args );
 

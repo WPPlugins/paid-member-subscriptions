@@ -68,13 +68,13 @@ jQuery( function($) {
             var _wp_http_referer = $_wp_http_referer.val();
             _wp_http_referer = pms_remove_query_arg( 'nav_tab', _wp_http_referer );
             _wp_http_referer = pms_add_query_arg( 'message', 1, _wp_http_referer );
-            $_wp_http_referer.val( pms_add_query_arg( 'nav_tab', $navTab.data('tab-slug'), _wp_http_referer ) );
+            $_wp_http_referer.val( pms_add_query_arg( 'nav_tab', $navTab.attr('href'), _wp_http_referer ) );
 
 
             $('.pms-tab').removeClass('tab-active');
-            $( '#pms-settings-' + $navTab.data('tab-slug') ).addClass('tab-active');
+            $( '#pms-settings-' + $navTab.attr('href') ).addClass('tab-active');
 
-            if( $navTab.data('tab-slug') == 'emails' ){
+            if( $navTab.attr('href') == 'emails' ){
                 var stickyTop = $('#pms-available-tags').offset().top; // returns number
                 $(window).scroll(function(){ // scroll event
 
@@ -94,48 +94,6 @@ jQuery( function($) {
         $('.pms-tag').click( function(){ this.select(); });
 
     });
-
-
-    /*
-     * Handle default payment gateways select options
-     *
-     */
-    $activePaymetGateways = $('.pms-form-field-active-payment-gateways input[type=checkbox]');
-
-    if( $activePaymetGateways.length > 0 ) {
-
-        $(document).ready( function() {
-            activateDefaultPaymentGatewayOptions();
-        });
-
-        $activePaymetGateways.click( function() {
-            activateDefaultPaymentGatewayOptions();
-        });
-
-        /*
-         * Activates the correct default payment gateway options in the select field
-         * based on the active payment gateways
-         *
-         */
-        function activateDefaultPaymentGatewayOptions() {
-            var activeGateways = [];
-
-            setTimeout( function() {
-
-                $('.pms-form-field-active-payment-gateways input[type=checkbox]:checked').each( function() {
-                    activeGateways.push( $(this).val() );
-                });
-
-                $('#default-payment-gateway').find('option').each( function() {
-                    if( activeGateways.indexOf( $(this).val() ) == -1 )
-                        $(this).attr('disabled', true);
-                    else
-                        $(this).attr('disabled', false);
-                });
-
-            }, 200 );
-        }
-    }
 
 
     /*
