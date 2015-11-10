@@ -255,3 +255,62 @@
 
     }
     add_filter( 'the_content', 'pms_member_cancel_subscription', 998 );
+
+
+    /*
+     * Hijack the content when a member wants to retry a payment for a pending subscription
+     *
+     */
+    function pms_member_retry_payment_subscription( $content ) {
+
+        // Verify nonce
+        if( !isset( $_REQUEST['pmstkn'] ) || !wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_member_nonce' ) )
+            return $content;
+
+        $user_id = pms_get_current_user_id();
+        $member  = pms_get_member( $user_id );
+
+        // Do nothing if the user is not a member
+        if( !$member->is_member() )
+            return $content;
+
+        if( !isset( $_REQUEST['pms-action'] ) || ($_REQUEST['pms-action'] != 'retry_payment_subscription') || !isset( $_REQUEST['subscription_plan'] ) )
+            return $content;
+
+        if( !in_array( trim( $_REQUEST['subscription_plan'] ), $member->get_subscriptions_ids() ) )
+            return $content;
+
+        // Return if the subscription is not pending
+        $member_subscription = $member->get_subscription( trim( $_REQUEST['subscription_plan'] ) );
+
+        if( $member_subscription['status'] != 'pending' )
+            return $content;
+
+
+        // Output form
+        $output = '<form action="" method="POST" class="pms-form">';
+
+        // Get subscription plan
+        $subscription_plan = pms_get_subscription_plan( trim( $_REQUEST['subscription_plan'] ) );
+
+        $output .= apply_filters( 'pms_retry_payment_subscription_confirmation_message', '<p>' . sprintf( __( 'Your %s subscription is still pending. Do you wish to retry the payment?', 'paid-member-subscriptions' ) . '</p>', $subscription_plan->name ), $subscription_plan );
+
+        // Hidden subscription plan field
+        $output .= '<input type="hidden" name="subscription_plans" value="' . esc_attr( $subscription_plan->id ) . '" />';
+
+        // Output the payment gateways
+        $output .= pms_get_output_payment_gateways();
+
+        // Output nonce field
+        $output .= wp_nonce_field( 'pms_retry_payment_subscription', 'pmstkn' );
+
+        // Output submit button
+        $output .= '<input type="submit" name="pms_confirm_retry_payment_subscription" value="' . apply_filters( 'pms_retry_payment_subscription_button_value', __( 'Retry payment', 'paid-member-subscriptions' ) ) . '" />';
+        $output .= '<input type="submit" name="pms_redirect_back" value="' . apply_filters( 'pms_retry_payment_subscription_go_back_button_value', __( 'Go back', 'paid-member-subscriptions' ) ) . '" />';
+
+        $output .= '</form>';
+
+        return $output;
+
+    }
+    add_filter( 'the_content', 'pms_member_retry_payment_subscription', 998 );

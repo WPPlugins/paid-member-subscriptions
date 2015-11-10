@@ -38,11 +38,39 @@
      * @return array
      *
      */
-    function pms_get_users_non_members() {
+    function pms_get_users_non_members( $args = array() ) {
 
         global $wpdb;
 
-        $results = $wpdb->get_results( "SELECT ID FROM {$wpdb->users} LEFT JOIN {$wpdb->prefix}pms_member_subscriptions ON {$wpdb->users}.ID = {$wpdb->prefix}pms_member_subscriptions.user_id WHERE {$wpdb->prefix}pms_member_subscriptions.user_id is null", ARRAY_A );
+        $defaults = array(
+            'orderby' => 'ID',
+            'offset'  => '',
+            'limit'   => ''
+        );
+
+        $args = wp_parse_args( $args, $defaults );
+
+        // Start query string
+        $query_string = "SELECT ID ";
+
+        // Query string sections
+        $query_from   = "FROM {$wpdb->users} ";
+        $query_join   = "LEFT JOIN {$wpdb->prefix}pms_member_subscriptions ON {$wpdb->users}.ID = {$wpdb->prefix}pms_member_subscriptions.user_id ";
+        $query_where  = "WHERE {$wpdb->prefix}pms_member_subscriptions.user_id is null ";
+
+        $query_limit = '';
+        if( !empty( $args['limit'] ) )
+            $query_limit = "LIMIT " . $args['limit'] . " ";
+
+        $query_offset = '';
+        if( !empty( $args['offset'] ) )
+            $query_offset = "OFFSET " . $args['offset'] . " ";
+
+
+        // Concatenate the sections into the full query string
+        $query_string .= $query_from . $query_join . $query_where . $query_limit . $query_offset;
+
+        $results = $wpdb->get_results( $query_string, ARRAY_A );
 
         $users = array();
 

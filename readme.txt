@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,6 +28,7 @@ You can use one of the following shortcodes:
 * **[pms-login]** - to add a front-end member login form
 * **[pms-restrict subscription_plans="9,10"]** *Special content for members subscribed to the subscription plans that have the ID 9 and 10!* **[/pms-restrict]** - to restrict content based on subscription plans or logged in status
 * **[pms-account]** - allows members to edit their account information and manage their subscription plan(s)
+* **[pms-subscriptions]** - output subscription plans form and allow users to subscribe to new membership plans (use <em>subscription_plans</em> shortcode parameter to display only certain plans)
 
 Please browse our [plugin description page](http://www.cozmoslabs.com/wordpress-paid-member-subscriptions/?utm_source=wp.org&utm_medium=pms-description-page&utm_campaign=PMSFree) for more information regarding shortcode parameters and plugin modules.
 
@@ -130,11 +131,16 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.0.2 =
+* Changed [pms-new-subscription] shortcode to [pms-subscriptions]
+* Added Bulk Add New members feature
 
 = 1.0.1 =
-Minor modifications in the readme file
-Minor bug fix for [pms-account] shortcode
-Updated functionality for the [pms-new-subscription] shortcode
+
+* Minor modifications in the readme file
+* Minor bug fix for [pms-account] shortcode
+* Updated functionality for the [pms-new-subscription] shortcode
 
 = 1.0.0 =
-Initial release.
+
+* Initial release.

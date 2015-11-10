@@ -10,6 +10,7 @@
         <?php echo $this->page_title; ?>
 
         <a href="<?php echo esc_url( add_query_arg( array( 'pms-action' => 'add_new_member' ) ) ); ?>" class="add-new-h2"><?php echo __( 'Add New', 'paid-member-subscriptions' ); ?></a>
+        <a href="<?php echo esc_url( add_query_arg( array( 'pms-action' => 'add_new_members_bulk' ) ) ); ?>" class="add-new-h2"><?php echo __( 'Bulk Add New', 'paid-member-subscriptions' ); ?></a>
     </h2>
     <form method="get">
         <input type="hidden" name="page" value="pms-members-page" />

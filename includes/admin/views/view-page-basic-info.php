@@ -24,6 +24,10 @@
             <p><?php printf( __( 'Restrict content using the %s shortcode or directly from individual posts and pages.', 'paid-member-subscriptions' ), '<br/><strong class="nowrap">[pms-restrict subscription_plans="9,10"]</strong> &nbsp;&nbsp;&nbsp; <em>Special content for members subscribed to the subscription plans that have the ID 9 and 10!</em><strong class="nowrap">[/pms-restrict]</strong><br/>' ); ?></p>
         </div>
         <div>
+            <h3><?php _e( 'Subscriptions', 'paid-member-subscriptions' ); ?></h3>
+            <p><?php printf( __( 'Output subscription plans form anywhere and allow users to sign up for new subscriptions using %s shortcode.', 'paid-member-subscriptions' ), '<strong class="nowrap">[pms-subscriptions]</strong>' ); ?></p>
+        </div>
+        <div>
             <h3><?php _e( 'Login', 'paid-member-subscriptions' ); ?></h3>
             <p><?php printf( __( 'Allow members to login using %s shortcode.', 'paid-member-subscriptions' ), '<strong class="nowrap">[pms-login]</strong>' ); ?></p>
         </div>

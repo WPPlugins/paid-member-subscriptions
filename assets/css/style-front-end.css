@@ -86,6 +86,12 @@
     padding-bottom: 0.8421em;
 }
 
+.pms-subscription-plan.pms-subscription-plan-has-actions:after {
+    display: block;
+    content: '';
+    clear: both;
+}
+
 .pms-subscription-plans-header {
     font-weight: bold;
 }
@@ -103,6 +109,10 @@
 
 .pms-subscription-plan-actions a {
     margin-left: 10px;
+}
+
+.pms-subscription-plan-actions .pms-action-retry-payment-wrapper {
+    text-align: right;
 }
 
 

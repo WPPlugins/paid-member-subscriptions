@@ -17,6 +17,7 @@ Class PMS_Form_Handler {
         add_action( 'init', array( __CLASS__, 'upgrade_subscription' ) );
         add_action( 'init', array( __CLASS__, 'renew_subscription' ) );
         add_action( 'init', array( __CLASS__, 'cancel_subscription') );
+        add_action( 'init', array( __CLASS__, 'retry_payment_subscription' ) );
         add_action( 'init', array( __CLASS__, 'recover_password_form') );
         add_action( 'init', array( __CLASS__, 'edit_profile' ) );
 
@@ -541,6 +542,47 @@ Class PMS_Form_Handler {
         // Redirect to current page and remove all query arguments
         if( isset( $_REQUEST['pms_redirect_back'] ) )
             wp_redirect( esc_url( remove_query_arg( array( 'pms-action', 'subscription_plan', 'pmstkn' ), pms_get_current_page_url()) ));
+
+    }
+
+
+    /*
+     * Executes when a member retries a payment for a pending subscription
+     *
+     */
+    public static function retry_payment_subscription() {
+
+        // Verify nonce
+        if( !isset( $_REQUEST['pmstkn'] ) || !wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_retry_payment_subscription' ) )
+            return;
+
+        // Just in case, do not let logged out users get here
+        if( !is_user_logged_in() )
+            return;
+
+
+        // Renew subscription
+        if( isset( $_POST['pms_confirm_retry_payment_subscription'] ) ) {
+
+            if( !self::validate_subscription_plans($_POST) )
+                return;
+
+            // Get member data
+            $member_data = self::get_request_member_data();
+
+            $member = pms_get_member( $member_data['user_id'] );
+            $member_subscription = $member->get_subscription( trim($_POST['subscription_plans']) );
+
+            if( $member_subscription['status'] != 'pending' )
+                return;
+
+            self::register_payment( $member_data );
+
+        }
+
+        // Redirect to current page and remove all query arguments
+        if( isset( $_POST['pms_redirect_back'] ) )
+            wp_redirect( esc_url( pms_get_current_page_url( true ) ));
 
     }
 

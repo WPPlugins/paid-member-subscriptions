@@ -10,7 +10,7 @@ Class PMS_Shortcodes {
 
         $shortcodes = array(
             'pms-register'         => __CLASS__ . '::register_form',
-            'pms-new-subscription' => __CLASS__ . '::new_subscription_form',
+            'pms-subscriptions'    => __CLASS__ . '::subscriptions_form',
             'pms-account'          => __CLASS__ . '::member_account',
             'pms-edit-profile'     => __CLASS__ . '::edit_profile_form',
             'pms-login'            => __CLASS__ . '::login_form',
@@ -126,10 +126,10 @@ Class PMS_Shortcodes {
 
 
     /*
-     * Shortcode to allow users to subscribe to new subscriptions plans
+     * Shortcode to output subscription plans form and allow users to subscribe to new subscriptions
      *
      */
-    public static function new_subscription_form( $atts ) {
+    public static function subscriptions_form( $atts ) {
 
         /*
          * Sanitize attributes
@@ -141,7 +141,7 @@ Class PMS_Shortcodes {
 
         $atts['exclude'] = array();
 
-        // Start catching the contents of the new subscription form
+        // Start catching the contents of the subscriptions form
         ob_start();
 
         if( is_user_logged_in() ) {
@@ -156,7 +156,7 @@ Class PMS_Shortcodes {
 
             if( $member->is_member() ) {
 
-                echo apply_filters( 'pms_new_subscription_form_already_a_member', do_shortcode( '[pms-account show_edit_profile="no"]' ), $atts, $member );
+                echo apply_filters( 'pms_subscriptions_form_already_a_member', do_shortcode( '[pms-account show_edit_profile="no"]' ), $atts, $member );
 
             } else {
 
@@ -167,7 +167,7 @@ Class PMS_Shortcodes {
 
         } else {
 
-            echo apply_filters( 'pms_new_subscription_form_not_logged_in_message', __( 'Only registered users can see this information.', 'paid-member-subscriptions' ) );
+            echo apply_filters( 'pms_subscriptions_form_not_logged_in_message', __( 'Only registered users can see this information.', 'paid-member-subscriptions' ) );
 
         }
 

@@ -385,6 +385,9 @@
 
                                     $output .= apply_filters( 'pms_output_subscription_plan_pending_message', '<span><i>' . __( 'Pending subscription', 'paid-member-subscriptions' ) . '</i></span>', $subscription_plan, $member_subscription );
 
+                                    if( $subscription_plan->price > 0 )
+                                        $output .= apply_filters( 'pms_output_subscription_plan_pending_retry_payment', '<i>' . '<div class="pms-action-retry-payment-wrapper"><a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'retry_payment_subscription', 'subscription_plan' => $subscription_plan->id  ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Retry payment', 'paid-member-subscriptions' ) . '</a></div>' . '</i>'  );
+
                                 }
 
                             $output .= '</span>';

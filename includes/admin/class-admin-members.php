@@ -69,6 +69,7 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
             $member = pms_get_member( $request_data['member_id'] );
 
 
+
         /*
          * Remove a subscription plan from the member
          */
@@ -86,6 +87,40 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
                 $redirect_url = remove_query_arg( array( 'pms-action', 'member_id' ), $redirect_url );
 
             wp_safe_redirect( $redirect_url );
+
+        }
+
+
+        /*
+         * Bulk add subscription plan to users
+         */
+        if( $action == 'add_new_members_bulk' ) {
+
+            if( !empty( $this->request_data['subscription_plan_id'] ) && trim( $this->request_data['subscription_plan_id'] ) != -1 && !empty( $this->request_data['users'] ) ) {
+
+                // Get subscription plan object
+                $subscription_plan = pms_get_subscription_plan( trim( $this->request_data['subscription_plan_id'] ) );
+
+                $added_members_count = 0;
+
+                // Loop through every user id from the request
+                foreach( $this->request_data['users'] as $user_id ) {
+
+                    // Get member object
+                    $member = pms_get_member( $user_id );
+
+                    if( $member->is_member() )
+                        continue;
+
+                    $member->add_subscription( $subscription_plan->id, date('Y-m-d 23:59:59'), $subscription_plan->get_expiration_date(), 'active' );
+                    $added_members_count++;
+
+                }
+
+                if( $added_members_count != 0 )
+                    $this->add_admin_notice( sprintf( __( '%d members successfully added.', 'paid-member-subscriptions' ), $added_members_count ), 'updated' );
+
+            }
 
         }
 
@@ -305,6 +340,11 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
 
             include_once 'views/view-page-members-add-new.php';
 
+        // Display the add new bulk table
+        elseif( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'add_new_members_bulk' )
+
+            include_once 'views/view-page-members-add-new-bulk.php';
+
         // Display the edit member form
         elseif( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'edit_member' && isset( $_REQUEST['member_id'] ) && !empty( $_REQUEST['member_id'] ) )
 
@@ -413,11 +453,23 @@ Class PMS_Submenu_Page_Members extends PMS_Submenu_Page {
      */
 	public function add_screen_options() {
 
-		$args = array(
-			'label' => 'Members per page',
-			'default' => 10,
-			'option' => 'pms_members_per_page'
-		);
+        if( isset( $_REQUEST['pms-action'] ) && $_REQUEST['pms-action'] == 'add_new_members_bulk' ) {
+
+            $args = array(
+                'label' => 'Users per page',
+                'default' => 10,
+                'option' => 'pms_users_per_page'
+            );
+
+        } else {
+
+            $args = array(
+                'label' => 'Members per page',
+                'default' => 10,
+                'option' => 'pms_members_per_page'
+            );
+
+        }
 
 		add_screen_option( 'per_page', $args );
 

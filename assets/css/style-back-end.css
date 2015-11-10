@@ -685,6 +685,19 @@ body.post-type-pms-subscription #delete-action {
     background: #e0e0e0;
 }
 
+#pms-form-add-new-member-bulk .bulkactions {
+    padding: 0;
+}
+
+#pms_add_member_bulk_subscription_plan {
+    min-width: 250px;
+}
+
+#pms-form-add-new-member-bulk .column-user_id {
+    width: 5%;
+    text-align: center;
+}
+
 
 /**************************************************/
 /* Settings Page
