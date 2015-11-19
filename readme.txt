@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.0.3
+Stable tag: 1.0.4
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,9 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.0.4 =
+* Fixed issues with payment gateways functions
+
 = 1.0.3 =
 * Refactored the general payment gateway processes to better integrate future payment gateways
 * Fixed logout redirect issue that was interfering with Profile Builder
