@@ -94,34 +94,6 @@
 
 
     /*
-     * Function that returns an array with all payment gateways
-     *
-     * @return array
-     *
-     */
-    function pms_get_payment_gateways( $only_slugs = false ) {
-
-        $payment_gateways = apply_filters( 'pms_payment_gateways', array(
-            'paypal_standard'   => array(
-                'display_name_user'  => 'PayPal',
-                'display_name_admin' => 'PayPal Standard'
-            )
-        ));
-
-        // Modify to return only the payment gateways slugs
-        if( $only_slugs ) {
-            foreach( $payment_gateways as $payment_gateway_slug => $payment_gateway_details ) {
-                unset( $payment_gateways[$payment_gateway_slug] );
-                $payment_gateways[] = $payment_gateway_slug;
-            }
-        }
-
-        return $payment_gateways;
-
-    }
-
-
-    /*
      * Returns an array with the payment types supported
      *
      * @return array
@@ -139,6 +111,8 @@
     /*
      * Returns true if the test mode is checked in the payments settings page
      * and false if it is not checked
+     *
+     * @return bool
      *
      */
     function pms_is_payment_test_mode() {

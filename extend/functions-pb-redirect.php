@@ -43,16 +43,16 @@
     add_action('init', 'pms_pb_payment_redirect_link');
 
 
-    function pms_pb_before_paypal_redirect( $paypal_link, $payment_data, $settings ) {
+    function pms_pb_before_paypal_redirect( $paypal_link, $gateway_object, $settings ) {
 
-        if( !isset( $payment_data['payment_id'] ) )
+        if( !isset( $gateway_object->payment_id ) )
             return;
 
-        set_transient( 'pms_pb_pp_redirect_' . $payment_data['payment_id'], $paypal_link, DAY_IN_SECONDS );
+        set_transient( 'pms_pb_pp_redirect_' . $gateway_object->payment_id, $paypal_link, DAY_IN_SECONDS );
 
         // save payment ID as global to use when getting the redirect back link (on 'wppb_register_redirect')
         global $payment_data_id;
-        $payment_data_id = $payment_data['payment_id'];
+        $payment_data_id = $gateway_object->payment_id;
 
     }
     add_action( 'pms_before_paypal_redirect', 'pms_pb_before_paypal_redirect', 99, 3 );

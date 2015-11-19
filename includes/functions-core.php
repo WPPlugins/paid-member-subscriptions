@@ -576,6 +576,10 @@
 
         $current_page = pms_get_current_page_url();
 
+        // Do nothing if there's already a redirect in place
+        if( !empty( $redirect ) )
+            return $logout_url;
+
         // Do nothing if we're in an admin page
         if( strpos( $current_page, 'wp-admin' ) !== false )
             return $logout_url;

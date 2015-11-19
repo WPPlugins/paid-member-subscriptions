@@ -3,7 +3,7 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.0.2
+ * Version: 1.0.3
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
@@ -142,7 +142,7 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-        define( 'PMS_VERSION', '1.0.2' );
+        define( 'PMS_VERSION', '1.0.3' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -386,12 +386,25 @@ Class Paid_Member_Subscriptions {
          * Payment gateways
          */
 
+        // Gateway base class and extends
+        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway.php' ) )
+            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway.php';
+
+        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway-paypal-standard.php' ) )
+            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/class-payment-gateway-paypal-standard.php';
+
+        // Gateway functions
+        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/functions-payment-gateways.php' ) )
+            include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/functions-payment-gateways.php';
+
+
         // PayPal listener
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/ipnlistener.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal/ipnlistener.php';
 
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/paypal_standard.php' ) )
             include_once PMS_PLUGIN_DIR_PATH . 'includes/gateways/paypal_standard/paypal_standard.php';
+
 
         /*
          * Content restriction

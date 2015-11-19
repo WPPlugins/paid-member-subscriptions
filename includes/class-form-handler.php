@@ -345,7 +345,7 @@ Class PMS_Form_Handler {
         }
 
         // Get settings
-        $settings = get_option( 'pms_settings' );
+        $settings          = get_option( 'pms_settings' );
         $payments_settings = $settings['payments'];
 
         // Add payment to the db and also to the payment_data
@@ -358,6 +358,7 @@ Class PMS_Form_Handler {
             'amount'         => $amount,
             'sign_up_amount' => null,
             'user_data'      => $user_data,
+            'currency'       => ( isset( $payments_settings['currency'] ) ? $payments_settings['currency'] : 'USD' ),
             'redirect_url'   => self::get_redirect_url(),
             'form_location'  => self::get_request_form_location()
         ), $payments_settings );
@@ -376,7 +377,8 @@ Class PMS_Form_Handler {
 
             $payment_gateway = trim( $_POST['pay_gate'] );
 
-            do_action( 'pms_process_payment_' . $payment_gateway, $payment_data, $payments_settings );
+            pms_to_gateway( $payment_gateway, $payment_data );
+
         }
 
         // Return true if all went well

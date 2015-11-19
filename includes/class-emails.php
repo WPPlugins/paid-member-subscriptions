@@ -74,6 +74,8 @@ Class PMS_Emails{
         $email_subject = PMS_Merge_Tags::pms_process_merge_tags( $email_subject, $user_info, $subscription_plan_id );
         $email_content = PMS_Merge_Tags::pms_process_merge_tags( $email_content, $user_info, $subscription_plan_id );
 
+        //we add this filter to enable html encoding
+        add_filter( 'wp_mail_content_type', create_function('', 'return "text/html"; ') );
 
         wp_mail( $user_info->user_email, $email_subject, $email_content );
     }
