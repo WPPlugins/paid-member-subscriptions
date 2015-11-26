@@ -348,6 +348,8 @@ Class PMS_Shortcodes {
      * Recover Password shortcode
      * @param $atts shortcode attributes
      *
+     * - "redirect_url"         - a url where the user should be redirected to after successful password reset. If this value is not set the user will no redirect.
+     *
      */
     public static function recover_password_form( $atts ){
 
@@ -368,9 +370,20 @@ Class PMS_Shortcodes {
 
             if ( isset($_GET['loginName']) && isset($_GET['key']) ) {
                 // The user clicked the email confirmation link
-                if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) && ( count( pms_errors()->get_error_codes() ) == 0 ))
+                if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) && ( count( pms_errors()->get_error_codes() ) == 0 )) {
+
                     // The new password form was submitted with no errors
-                    echo( apply_filters ('pms_recover_password_form_password_changed_message', '<p>' .  __( 'Your password was successfully changed!', 'paid-member-subscriptions' ) . '</p>') );
+                    echo(apply_filters('pms_recover_password_form_password_changed_message', '<p>' . __('Your password was successfully changed!', 'paid-member-subscriptions') . '</p>'));
+
+                    if ( !empty($atts['redirect_url']) ) {// "redirect_url" shortcode parameter is set
+                        $redirect_url = pms_add_missing_http( $atts['redirect_url'] );
+
+                        $redirect_message = apply_filters( 'pms_recover_pass_redirect_message', __('You will soon be redirected automatically.', 'paid-member-subscriptions') );
+                        echo '<p class="pms_redirect_message">'. $redirect_message . '</p>' . '<meta http-equiv="Refresh" content="3;url=' . $redirect_url . '" />';
+                    }
+
+                }
+
                 else{
                     $user = get_user_by('login', $_GET['loginName']);
                     if ( is_object($user) && ($user->user_activation_key == $_GET['key']) )

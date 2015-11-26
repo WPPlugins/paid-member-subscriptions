@@ -126,3 +126,32 @@ function pms_payment_gateways_webhook_catcher() {
 
 }
 add_action( 'init', 'pms_payment_gateways_webhook_catcher', 1 );
+
+
+/*
+ * If a payment process confirmation is provided in the request call the
+ * payment gateway in question and process the confirmation
+ *
+ */
+function pms_payment_gateways_process_confirmation() {
+
+    if( !isset( $_REQUEST['pmstkn'] ) || !wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_payment_process_confirmation' ) )
+        return;
+
+    if( empty( $_REQUEST['pms-gateway'] ) )
+        return;
+
+
+    $gateway_slug = base64_decode( $_REQUEST['pms-gateway'] );
+
+    $active_payment_gateways = pms_get_active_payment_gateways();
+
+    if( in_array( $gateway_slug, $active_payment_gateways ) ) {
+
+        $gateway = pms_get_payment_gateway( $gateway_slug );
+        $gateway->process_confirmation();
+
+    }
+
+}
+add_action( 'init', 'pms_payment_gateways_process_confirmation', 1 );

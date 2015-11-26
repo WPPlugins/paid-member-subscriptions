@@ -165,7 +165,7 @@
         // If there's only one payment gateway saved
         if( count( $pms_settings['payments']['active_pay_gates'] ) == 1 ) {
 
-            $output .= '<input type="hidden" name="pay_gate" value="paypal_standard" />';
+            $output .= '<input type="hidden" name="pay_gate" value="' . ( $pms_settings['payments']['active_pay_gates'][0] != 'paypal_standard' ? $pms_settings['payments']['active_pay_gates'][0] : 'paypal_standard' ) . '" />';
 
         } else {
 

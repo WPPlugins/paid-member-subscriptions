@@ -21,8 +21,6 @@ Class PMS_Payment_Gateway {
 
     public function __construct( $payment_data = array() ) {
 
-        $this->init();
-
         if( !empty( $payment_data ) ) {
 
             $this->payment_id        = ( isset( $payment_data['payment_id'] ) ? $payment_data['payment_id'] : 0 );
@@ -39,6 +37,8 @@ Class PMS_Payment_Gateway {
 
         }
 
+        $this->init();
+
     }
 
     public function init() {}
@@ -46,5 +46,7 @@ Class PMS_Payment_Gateway {
     public function process_sign_up() {}
 
     public function process_webhooks() {}
+
+    public function fields() {}
 
 }
