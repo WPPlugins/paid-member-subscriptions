@@ -3,7 +3,7 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
@@ -42,6 +42,9 @@ Class Paid_Member_Subscriptions {
 
         // Define global constants
         $this->define_constants();
+
+        // Check if this is a newer version
+        add_action( 'plugins_loaded', array( $this, 'update_check' ) );
 
         // Include dependencies
         $this->include_dependencies();
@@ -108,6 +111,23 @@ Class Paid_Member_Subscriptions {
     }
 
 
+    /*
+     * Method that checks if the current version differs from the one saved in the db
+     *
+     */
+    public function update_check() {
+
+        $db_version = get_option( 'pms_version', '' );
+
+        if( PMS_VERSION != $db_version ) {
+
+            $this->create_tables();
+
+            update_option( 'pms_version', PMS_VERSION );
+        }
+
+    }
+
 
     /*
      * Function that schedules a hook to be executed daily (cron job)
@@ -142,7 +162,7 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-        define( 'PMS_VERSION', '1.0.6' );
+        define( 'PMS_VERSION', '1.0.7' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
