@@ -125,6 +125,15 @@
             // Output subscription plans
             $output .= pms_output_subscription_plans( $subscription_plan_upgrades );
 
+            // Used to output the Billing Information and Credit Card form
+            ob_start();
+
+            do_action('pms_upgrade_subscription_form_bottom');
+
+            $output .= ob_get_contents();
+
+            ob_end_clean();
+
             // Output nonce field
             $output .= wp_nonce_field( 'pms_upgrade_subscription', 'pmstkn' );
 
@@ -190,6 +199,15 @@
 
             // Output the payment gateways
             $output .= pms_get_output_payment_gateways();
+
+            // Used to output the Billing Information and Credit Card form
+            ob_start();
+
+            do_action('pms_renew_subscription_form_bottom');
+
+            $output .= ob_get_contents();
+
+            ob_end_clean();
 
             // Output nonce field
             $output .= wp_nonce_field( 'pms_renew_subscription', 'pmstkn' );
@@ -300,6 +318,15 @@
 
         // Output the payment gateways
         $output .= pms_get_output_payment_gateways();
+
+        // Used to output the Billing Information and Credit Card form
+        ob_start();
+
+        do_action('pms_retry_payment_form_bottom');
+
+        $output .= ob_get_contents();
+
+        ob_end_clean();
 
         // Output nonce field
         $output .= wp_nonce_field( 'pms_retry_payment_subscription', 'pmstkn' );

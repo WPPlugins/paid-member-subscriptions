@@ -175,6 +175,7 @@ Class PMS_Payments_List_Table extends WP_List_Table {
                 'type'          => pms_get_payment_type_name( $payment->type ),
                 'transaction_id'=> $payment->transaction_id,
                 'status'        => $payment->status,
+                'ip_address'    => $payment->ip_address
             );
         }
 
@@ -262,6 +263,34 @@ Class PMS_Payments_List_Table extends WP_List_Table {
     public function column_default( $item, $column_name ) {
 
         return $item[ $column_name ];
+
+    }
+
+
+    /*
+     * Return data that will be displayed in the username column
+     *
+     * @param array $item   - data of the current row
+     *
+     * @return string
+     *
+     */
+    public function column_username( $item ) {
+
+        if( empty( $item['ip_address'] ) )
+            return $item['username'];
+
+
+        $output = '<span class="pms-has-bubble">';
+
+            $output .= $item['username'];
+
+            $output .= '<div class="pms-bubble">';
+                $output .= '<div><span class="alignleft">' . __( 'IP Address', 'paid-member-subscriptions' ) . '</span><span class="alignright">' . $item['ip_address'] . '</span></div>';
+            $output .= '</div>';
+        $output .= '</span>';
+
+        return $output;
 
     }
 

@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,11 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.0.6 =
+* The IP address of the user registering a payment gets saved for each payment
+* Fixed bug where post slug could not be changed
+* Added new hooks for renew, upgrade and retry forms
+
 = 1.0.5 =
 * Added 'redirect_url' attribute to the [pms-recover-password] shortcode
 

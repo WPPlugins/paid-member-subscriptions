@@ -3,7 +3,7 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.0.5
+ * Version: 1.0.6
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
@@ -142,7 +142,7 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-        define( 'PMS_VERSION', '1.0.5' );
+        define( 'PMS_VERSION', '1.0.6' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -460,6 +460,7 @@ Class Paid_Member_Subscriptions {
           start_date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           expiration_date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           status varchar(32) NOT NULL,
+          payment_profile_id varchar(32) NOT NULL,
           KEY user_id (user_id),
           KEY subscription_plan_id (subscription_plan_id)
         ) {$charset_collate};
@@ -471,9 +472,11 @@ Class Paid_Member_Subscriptions {
           date datetime DEFAULT '0000-00-00 00:00:00' NOT NULL,
           amount float(10) NOT NULL,
           currency varchar(32) NOT NULL,
-          type varchar(32) NOT NULL,
+          type varchar(64) NOT NULL,
           transaction_id varchar(32) NOT NULL,
+          profile_id varchar(32) NOT NULL,
           logs longtext NOT NULL,
+          ip_address varchar(32) NOT NULL,
           UNIQUE KEY id (id),
           KEY user_id (user_id)
         ) {$charset_collate};";

@@ -672,7 +672,12 @@ Class PMS_Custom_Post_Type_Subscription extends PMS_Custom_Post_Type {
      * Method that sets the top parent id of each subscription plan as meta data
      *
      */
-    public function update_subscription_plan_top_parent() {
+    public function update_subscription_plan_top_parent( $post_id ) {
+
+        global $post_type;
+
+        if( $post_type != $this->post_type )
+            return;
 
         $subscription_plans = pms_get_subscription_plans( false );
 

@@ -16,7 +16,9 @@ Class PMS_Payment {
 
     public $amount;
 
-    public $subscription_ids;
+    public $subscription_id;
+
+    public $ip_address;
 
     public function __construct( $id = 0 ) {
 
@@ -44,6 +46,8 @@ Class PMS_Payment {
         $this->amount          = ( isset( $data['amount'] ) ? $data['amount'] : '' );
         $this->type            = ( isset( $data['type'] ) ? $data['type'] : '' );
         $this->transaction_id  = ( isset( $data['transaction_id'] ) ? $data['transaction_id'] : '' );
+        $this->profile_id      = ( isset( $data['profile_id'] ) ? $data['profile_id'] : '' );
+        $this->ip_address      = ( isset( $data['ip_address'] ) ? $data['ip_address'] : '' );
         $this->logs            = ( isset( $data['logs'] ) ? json_decode( $data['logs'], ARRAY_A ) : '' );
 
     }
@@ -84,7 +88,7 @@ Class PMS_Payment {
 
         global $wpdb;
 
-        $insert_result = $wpdb->insert( $wpdb->prefix . 'pms_payments', array( 'user_id' => $user_id, 'status' => $status, 'date' => $date, 'amount' => $amount, 'subscription_plan_id' => $subscription_plan_id ) );
+        $insert_result = $wpdb->insert( $wpdb->prefix . 'pms_payments', array( 'user_id' => $user_id, 'status' => $status, 'date' => $date, 'amount' => $amount, 'subscription_plan_id' => $subscription_plan_id, 'ip_address' => pms_get_user_ip_address() ) );
 
         if( $insert_result ) {
             $payment_id = $wpdb->insert_id;
@@ -175,6 +179,29 @@ Class PMS_Payment {
         global $wpdb;
 
         $update_result = $wpdb->update( $wpdb->prefix . 'pms_payments', array( 'type' => $type ), array( 'id' => $this->id ) );
+
+        // Can return 0 if no rows are affected
+        if( $update_result !== false )
+            $update_result = true;
+
+        return $update_result;
+
+    }
+
+
+    /*
+     * Method to update the profile id of the payment
+     *
+     * @param string $profile_id    - the new status
+     *
+     * @return bool
+     *
+     */
+    public function update_profile_id( $profile_id ) {
+
+        global $wpdb;
+
+        $update_result = $wpdb->update( $wpdb->prefix . 'pms_payments', array( 'profile_id' => $profile_id ), array( 'id' => $this->id ) );
 
         // Can return 0 if no rows are affected
         if( $update_result !== false )

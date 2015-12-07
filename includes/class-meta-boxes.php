@@ -58,7 +58,10 @@ Class PMS_Meta_Box {
      */
     public function remove_meta_boxes() {
 
-        remove_meta_box('slugdiv', $this->post_type, 'normal');
+        $removable_meta_boxes_post_types = array( 'pms-subscription' );
+
+        if( in_array( $this->post_type, $removable_meta_boxes_post_types ) )
+            remove_meta_box('slugdiv', $this->post_type, 'normal');
 
     }
 

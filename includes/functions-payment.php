@@ -28,9 +28,11 @@
         global $wpdb;
 
         $defaults = array(
-            'order'                => 'ASC',
-            'orderby'              => '',
-            'search'               => ''
+            'order'         => 'ASC',
+            'orderby'       => '',
+            'search'        => '',
+            'type'          => '',
+            'profile_id'    => ''
         );
 
         $args = wp_parse_args( $args, $defaults );
@@ -48,6 +50,18 @@
         if( !empty($args['search']) ) {
             $search_term = $args['search'];
             $query_where    = $query_where . " AND " . "  pms_payments.transaction_ID LIKE '%s' OR users.user_nicename LIKE '%%%s%%' OR posts.post_title LIKE '%%%s%%'  ". " ";
+        }
+
+        // Filter by type
+        if( !empty( $args['type'] ) ) {
+            $type = $args['type'];
+            $query_where    = $query_where . " AND " . " pms_payments.type LIKE '{$type}'";
+        }
+
+        // Filter by profile_id
+        if( !empty( $args['profile_id'] ) ) {
+            $profile_id = $args['profile_id'];
+            $query_where    = $query_where . " AND " . " pms_payments.profile_id LIKE '{$profile_id}'";
         }
 
         $query_order_by = '';
