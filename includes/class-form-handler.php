@@ -33,8 +33,7 @@ Class PMS_Form_Handler {
      * Handles data sent from the register form
      *
      */
-    public static function register_form()
-    {
+    public static function register_form() {
 
         // Check nonce
         if (!isset($_POST['pmstkn']) || !wp_verify_nonce($_POST['pmstkn'], 'pms_register_form_nonce'))
@@ -412,6 +411,15 @@ Class PMS_Form_Handler {
             return;
         }
 
+
+        // Extra validations
+        do_action('pms_new_subscription_form_validation', $_POST );
+
+        // Stop if there are errors
+        if ( count( pms_errors()->get_error_codes() ) > 0 )
+            return;
+
+
         $member_data = self::get_request_member_data();
 
         $register_member_data = self::register_member_data( $member_data );
@@ -442,6 +450,14 @@ Class PMS_Form_Handler {
 
             if( !self::validate_subscription_plans($_POST) )
                 return;
+
+            // Extra validations
+            do_action('pms_upgrade_subscription_form_validation', $_POST );
+
+            // Stop if there are errors
+            if ( count( pms_errors()->get_error_codes() ) > 0 )
+                return;
+
 
             // Get user id
             $member_data = self::get_request_member_data();
@@ -480,6 +496,13 @@ Class PMS_Form_Handler {
             if( !self::validate_subscription_plans($_POST) )
                 return;
 
+            // Extra validations
+            do_action('pms_renew_subscription_form_validation', $_POST );
+
+            // Stop if there are errors
+            if ( count( pms_errors()->get_error_codes() ) > 0 )
+                return;
+
 
             // Get member data
             $member_data = self::get_request_member_data();
@@ -515,6 +538,14 @@ Class PMS_Form_Handler {
 
         // Remove subscription if confirm button was pressed
         if( isset( $_REQUEST['pms_confirm_cancel_subscription'] ) ) {
+
+            // Extra validations
+            do_action('pms_cancel_subscription_form_validation', $_POST );
+
+            // Stop if there are errors
+            if ( count( pms_errors()->get_error_codes() ) > 0 )
+                return;
+
 
             $member_data = self::get_request_member_data();
             $member      = pms_get_member( $member_data['user_id'] );
@@ -568,6 +599,14 @@ Class PMS_Form_Handler {
 
             if( !self::validate_subscription_plans($_POST) )
                 return;
+
+            // Extra validations
+            do_action('pms_retry_payment_subscription_form_validation', $_POST );
+
+            // Stop if there are errors
+            if ( count( pms_errors()->get_error_codes() ) > 0 )
+                return;
+
 
             // Get member data
             $member_data = self::get_request_member_data();
@@ -839,6 +878,7 @@ Class PMS_Form_Handler {
         return apply_filters( 'pms_get_redirect_url', $url, $location );
 
     }
+
 
     /*
      * Handles data sent from the recover password form

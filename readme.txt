@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.0.7
+Stable tag: 1.0.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,12 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.0.8 =
+* Fixed issue where PayPal IPN was not working on certain servers
+* Fixed bug where the slug of any post could not be modified
+* Added new hooks for increased functionality options
+* Various minor bugs and refactoring
+
 = 1.0.7 =
 * Added plugin update checker method
 

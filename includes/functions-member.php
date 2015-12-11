@@ -133,6 +133,66 @@
         }
     }
 
+
+    /*
+     * Adds the value of the payment_profile_id received from the payment gateway in the database to a
+     * users subscription information
+     *
+     */
+    if( !function_exists('pms_member_add_payment_profile_id') ) {
+        function pms_member_add_payment_profile_id( $user_id = 0, $subscription_plan_id = 0, $payment_profile_id = '' ) {
+
+            if( empty($user_id) || empty($subscription_plan_id) || empty($payment_profile_id) )
+                return false;
+
+            global $wpdb;
+
+            $result = $wpdb->update( $wpdb->prefix . 'pms_member_subscriptions', array( 'payment_profile_id' => $payment_profile_id ), array( 'user_id' => $user_id, 'subscription_plan_id' => $subscription_plan_id ) );
+
+            if( $result === false )
+                return false;
+            else
+                return true;
+        }
+    }
+
+
+    /*
+         * Returns the value of the payment_profile_id of a member subscription if it exists
+         *
+         * @param int $user_id
+         * @param int $subscription_plan_id
+         *
+         * @return mixed string | null
+         *
+         */
+    if( !function_exists('pms_member_get_payment_profile_id') ) {
+        function pms_member_get_payment_profile_id( $user_id = 0, $subscription_plan_id = 0 ) {
+
+            if( empty($user_id) || empty($subscription_plan_id) )
+                return NULL;
+
+            global $wpdb;
+
+            $result = $wpdb->get_var( "SELECT payment_profile_id FROM {$wpdb->prefix}pms_member_subscriptions WHERE user_id = {$user_id} AND subscription_plan_id = {$subscription_plan_id}" );
+
+            // In case we do not find it, it could be located in the api failed canceling
+            // errors
+            if( is_null($result) ) {
+
+                $api_failed_attempts = get_option( 'pms_api_failed_attempts', array() );
+
+                if( isset( $api_failed_attempts[$user_id][$subscription_plan_id]['payment_profile_id'] ) )
+                    $result = $api_failed_attempts[$user_id][$subscription_plan_id]['payment_profile_id'];
+
+            }
+
+            return $result;
+
+        }
+    }
+
+
     /**
      * Function that retrieves the unique user key from the database. If we don't have one we generate one and add it to the database
      *
@@ -156,6 +216,7 @@
 
         return $key;
     }
+
 
     /**
      * Function triggered by the cron job that removes the user activation key (used for password reset) from the db, (make it expire) every 20 hours (72000 seconds).

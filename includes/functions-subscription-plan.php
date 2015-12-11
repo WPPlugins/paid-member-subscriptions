@@ -372,7 +372,7 @@
                                     // Number of days before expiration to show the renewal action
                                     $renewal_display_time = apply_filters( 'pms_output_subscription_plan_action_renewal_time', 15 );
 
-                                    if( strtotime( $member_subscription['expiration_date'] ) - time() < $renewal_display_time * 86400 )
+                                    if( empty( $member_subscription['payment_profile_id'] ) && strtotime( $member_subscription['expiration_date'] ) - time() < $renewal_display_time * 86400 )
                                         $output .= apply_filters( 'pms_output_subscription_plan_action_renewal', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'renew_subscription', 'subscription_plan' => $subscription_plan->id ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Renew', 'paid-member-subscriptions' ) . '</a>', $subscription_plan, $member_subscription, $member->user_id );
 
                                     if( $member_subscription['status'] != 'pending' )

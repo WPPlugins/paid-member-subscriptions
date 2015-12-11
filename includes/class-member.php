@@ -89,16 +89,30 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Return from the database the subscriptions associated with a user
+     *
+     * @return array
+     *
+     */
     public function get_subscriptions() {
         global $wpdb;
 
-        $subscriptions = $wpdb->get_results( "SELECT subscription_plan_id, start_date, expiration_date, status FROM {$wpdb->prefix}pms_member_subscriptions WHERE user_id = $this->user_id", ARRAY_A );
+        $subscriptions = $wpdb->get_results( "SELECT subscription_plan_id, start_date, expiration_date, status, payment_profile_id FROM {$wpdb->prefix}pms_member_subscriptions WHERE user_id = $this->user_id", ARRAY_A );
 
         return $subscriptions;
 
     }
 
 
+    /*
+     * Return an array that contains data about a member subscription
+     *
+     * @param $subscription_plan_id
+     *
+     * @return array
+     *
+     */
     public function get_subscription( $subscription_plan_id ) {
 
         if( false !== ( $key = array_search( $subscription_plan_id, $this->get_subscriptions_ids() ) ) )
@@ -109,6 +123,12 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Returns the number of subscriptions that a member has
+     *
+     * @return int
+     *
+     */
     public function get_subscriptions_count() {
 
         return count( $this->subscriptions );
@@ -118,6 +138,8 @@ Class PMS_Member {
 
     /*
      * Returns an array with the ids of the subscription plans associated with the member
+     *
+     * @return array
      *
      */
     public function get_subscriptions_ids() {
@@ -150,6 +172,14 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Removes from the database a member's subscription
+     *
+     * @param $subscription_plan_id
+     *
+     * @return bool
+     *
+     */
     public function remove_subscription( $subscription_plan_id ) {
 
         global $wpdb;
@@ -165,6 +195,17 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Updates in the database the member's subscription data
+     *
+     * @param $subscription_plan_id
+     * @param $start_date
+     * @param $expiration_date
+     * @param $status
+     *
+     * @return bool
+     *
+     */
     public function update_subscription( $subscription_plan_id, $start_date, $expiration_date, $status = 'pending' ) {
 
         global $wpdb;
@@ -188,6 +229,15 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Updates in the database the subscription plan id for a member's subscription
+     *
+     * @param $old_subscription_plan_id
+     * @param $new_subscription_plan_id
+     *
+     * @return bool
+     *
+     */
     public function replace_subscription( $old_subscription_plan_id, $new_subscription_plan_id ) {
 
         global $wpdb;
@@ -205,6 +255,17 @@ Class PMS_Member {
     }
 
 
+    /*
+     * Add a new subscription in the database for this member
+     *
+     * @param $subscription_plan_id
+     * @param $start_date
+     * @param $expiration_date
+     * @param $status
+     *
+     * @return bool
+     *
+     */
     public function add_subscription( $subscription_plan_id, $start_date, $expiration_date, $status ) {
 
         global $wpdb;

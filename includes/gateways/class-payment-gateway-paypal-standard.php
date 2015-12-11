@@ -26,7 +26,7 @@ Class PMS_Payment_Gateway_PayPal_Standard extends PMS_Payment_Gateway {
 
 
         // Set the notify URL
-        $notify_url = home_url() . '?pay_gate_listener=paypal_ipn';
+        $notify_url = home_url() . '/?pay_gate_listener=paypal_ipn';
 
         if( pms_is_payment_test_mode() )
             $paypal_link = 'https://www.sandbox.paypal.com/cgi-bin/webscr/?';

@@ -183,9 +183,14 @@
             return $content;
 
 
-        if( $subscription_plan->duration !== 0 )
-            $renew_expiration_date = date( 'j F, Y', strtotime( pms_sanitize_date($member_subscription['expiration_date']) . '+' . $subscription_plan->duration . ' ' . $subscription_plan->duration_unit ) );
-        else
+        if( $subscription_plan->duration !== 0 ) {
+
+            if( time() > strtotime( $member_subscription['expiration_date'] ) )
+                $renew_expiration_date = date( 'j F, Y', strtotime( '+' . $subscription_plan->duration . ' ' . $subscription_plan->duration_unit, time() ) );
+            else
+                $renew_expiration_date = date( 'j F, Y', strtotime( pms_sanitize_date($member_subscription['expiration_date']) . '+' . $subscription_plan->duration . ' ' . $subscription_plan->duration_unit ) );
+
+        } else
             $renew_expiration_date = date( 'j F, Y', $subscription_plan->get_expiration_date( true ) );
 
         // Output form
