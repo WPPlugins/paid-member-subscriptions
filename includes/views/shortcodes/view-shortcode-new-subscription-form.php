@@ -9,7 +9,14 @@
 
 <form id="pms_<?php echo $form_name; ?>-form" class="pms-form" method="POST">
 
-    <?php wp_nonce_field( 'pms_' . $form_name . '_form_nonce', 'pmstkn' ); ?>
+    <?php do_action( 'pms_' . $form_name . '_form_top', $atts ); ?>
+
+    <?php
+
+        wp_nonce_field( 'pms_' . $form_name . '_form_nonce', 'pmstkn' );
+        pms_display_success_messages( pms_success()->get_messages('subscription_plans') );
+
+    ?>
 
     <ul class="pms-form-fields-wrapper">
 

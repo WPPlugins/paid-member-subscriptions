@@ -829,6 +829,10 @@ Class PMS_Form_Handler {
             if( wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_cancel_subscription' ) )
                 $location = 'cancel_subscription';
 
+            // Retry subscription payment
+            if( wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_retry_payment_subscription' ) )
+                $location = 'retry_payment';
+
         }
 
         return apply_filters( 'pms_request_form_location', $location, $_REQUEST );
@@ -871,6 +875,13 @@ Class PMS_Form_Handler {
 
                 // Add success message
                 $url = add_query_arg( array( 'pms_gateway_payment_action' => base64_encode('renew_subscription') ), $url );
+                break;
+
+            case 'new_subscription':
+                $url = pms_get_current_page_url( true );
+
+                // Add success message
+                $url = add_query_arg( array( 'pms_gateway_payment_action' => base64_encode('new_subscription') ), $url );
                 break;
 
         }

@@ -116,11 +116,19 @@
 
         $subscription_plan = pms_get_subscription_plan( trim( $_REQUEST['subscription_plan'] ) );
 
-        // Output tagline
-        $output = apply_filters( 'pms_upgrade_subscription_before_form', '<p>' . sprintf( __( 'Upgrade %s to:', 'paid-member-subscriptions' ), $subscription_plan->name ) . '</p>', $subscription_plan, $member );
-
         // Output form
-        $output.= '<form action="" method="POST" class="pms-form">';
+        $output= '<form action="" method="POST" class="pms-form">';
+
+            // Do actions at the top of the form
+            ob_start();
+
+            do_action('pms_upgrade_subscription_form_top');
+
+            $output .= ob_get_contents();
+            ob_end_clean();
+
+            // Output tagline
+            $output .= apply_filters( 'pms_upgrade_subscription_before_form', '<p>' . sprintf( __( 'Upgrade %s to:', 'paid-member-subscriptions' ), $subscription_plan->name ) . '</p>', $subscription_plan, $member );
 
             // Output subscription plans
             $output .= pms_output_subscription_plans( $subscription_plan_upgrades );
@@ -196,6 +204,15 @@
         // Output form
         $output = '<form action="" method="POST" class="pms-form">';
 
+            // Do Actions at the top of the form
+            ob_start();
+
+            do_action('pms_renew_subscription_form_top');
+
+            $output .= ob_get_contents();
+            ob_end_clean();
+
+
             // Output tagline
             $output .= apply_filters( 'pms_renew_subscription_before_form', '<p>' . sprintf( __( 'Renew %s subscription. The subscription will be active until %s', 'paid-member-subscriptions' ), $subscription_plan->name, $renew_expiration_date ) . '</p>', $subscription_plan, $member );
 
@@ -211,7 +228,6 @@
             do_action('pms_renew_subscription_form_bottom');
 
             $output .= ob_get_contents();
-
             ob_end_clean();
 
             // Output nonce field
@@ -287,7 +303,7 @@
     function pms_member_retry_payment_subscription( $content ) {
 
         // Verify nonce
-        if( !isset( $_REQUEST['pmstkn'] ) || !wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_member_nonce' ) )
+        if( !isset( $_REQUEST['pmstkn'] ) || !( wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_member_nonce' ) || wp_verify_nonce( $_REQUEST['pmstkn'], 'pms_retry_payment_subscription' ) ) )
             return $content;
 
         $user_id = pms_get_current_user_id();
@@ -313,6 +329,15 @@
         // Output form
         $output = '<form action="" method="POST" class="pms-form">';
 
+        // Do Actions at the top of the form
+        ob_start();
+
+        do_action('pms_retry_payment_form_top');
+
+        $output .= ob_get_contents();
+        ob_end_clean();
+
+
         // Get subscription plan
         $subscription_plan = pms_get_subscription_plan( trim( $_REQUEST['subscription_plan'] ) );
 
@@ -330,8 +355,8 @@
         do_action('pms_retry_payment_form_bottom');
 
         $output .= ob_get_contents();
-
         ob_end_clean();
+
 
         // Output nonce field
         $output .= wp_nonce_field( 'pms_retry_payment_subscription', 'pmstkn' );

@@ -179,7 +179,7 @@
         // If there's only one payment gateway saved
         if( count( $pms_settings['payments']['active_pay_gates'] ) == 1 ) {
 
-            $output .= '<input type="hidden" name="pay_gate" value="' . ( $pms_settings['payments']['active_pay_gates'][0] != 'paypal_standard' ? $pms_settings['payments']['active_pay_gates'][0] : 'paypal_standard' ) . '" />';
+            $output .= apply_filters( 'pms_output_payment_gateway_input_hidden', '<input type="hidden" name="pay_gate" value="' . ( $pms_settings['payments']['active_pay_gates'][0] != 'paypal_standard' ? $pms_settings['payments']['active_pay_gates'][0] : 'paypal_standard' ) . '" />', $pms_settings['payments']['active_pay_gates'][0] );
 
         } else {
 
@@ -190,7 +190,7 @@
             foreach( $pms_settings['payments']['active_pay_gates'] as $paygate_key ) {
 
                 $output .= '<label>';
-                $output .= '<input type="radio" name="pay_gate" value="' . $paygate_key . '" />';
+                $output .= apply_filters( 'pms_output_payment_gateway_input_radio', '<input type="radio" name="pay_gate" value="' . $paygate_key . '" />', $paygate_key );
                 $output .= '<span class="pms-paygate-name">' . $payment_gateways[$paygate_key]['display_name_user'] . '</span>';
                 $output .= '</label>';
 

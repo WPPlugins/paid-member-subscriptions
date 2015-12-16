@@ -47,6 +47,19 @@
     color: rgb(49,115,7);
 }
 
+/* Warning messages */
+.pms-warning-message-wrapper {
+    padding: 20px;
+    border: 1px solid #e67e22;
+    border-radius: 5px;
+    background: rgba(230,126,34,0.25);
+    margin-bottom: 2em;
+}
+
+.pms-warning-message-wrapper > p:last-of-type {
+    margin-bottom: 0;
+}
+
 
 /**************************************************/
 /* Subscription plans
@@ -137,4 +150,16 @@
     font-style: italic;
     margin-left: 0;
     margin-bottom: 1.5em;
+}
+
+
+/**************************************************/
+/* Payment Gateways Options
+/**************************************************/
+#pms-paygates-wrapper {
+    margin-bottom: 1em;
+}
+
+#pms-paygates-wrapper > label {
+    margin-right: 15px;
 }

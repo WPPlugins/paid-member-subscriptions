@@ -412,17 +412,28 @@ Class PMS_Shortcodes {
      */
     public static function restrict_content( $atts, $content = null ){
          $args = shortcode_atts( array(
-            'subscription_plans' => array(),
-            'message' => __( 'You do not have permission to view this content', 'paid-member-subscriptions' )
-        ), $atts );
+             'subscription_plans' => array(),
+             'display_to'         => '',
+             'message'            => __( 'You do not have permission to view this content', 'paid-member-subscriptions' )
+         ), $atts );
+
+        // Message to replace the content of checks do not match
+        if( !empty( $args['message'] ) )
+            $message = apply_filters( 'pms_restrict_content_message', '<p>' . $args['message'] . '</p>', $args );
+        else
+            $message = '';
 
         if( is_user_logged_in() ) {
-            /* show for adminstrators */
-            if( current_user_can( 'manage_options' ) ){
-                return do_shortcode( $content );
-            }
 
-            if( !empty( $args['subscription_plans'] ) ){
+            // Show for administrators
+            if( current_user_can( 'manage_options' ) )
+                return do_shortcode( $content );
+
+            if( $args['display_to'] == 'not_logged_in' )
+                return $message;
+
+
+            if( !empty( $args['subscription_plans'] ) ) {
                 $subscription_plans = array_map('trim', explode( ',', $args['subscription_plans'] ) );
                 $member = pms_get_member( get_current_user_id() );
                 $member_subscriptions = array();
@@ -438,15 +449,21 @@ Class PMS_Shortcodes {
                         return do_shortcode( $content );
                     }
                     else{
-                        return $args['message'];
+                        return $message;
                     }
                 }
             }
             else
                 return do_shortcode( $content );
+        } else {
+
+            if( $args['display_to'] == 'not_logged_in' )
+                return do_shortcode( $content );
+            else
+                return $message;
+
         }
-        else
-            return $args['message'];
+
     }
 
 }

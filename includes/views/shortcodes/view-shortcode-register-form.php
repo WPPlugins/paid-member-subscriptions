@@ -9,6 +9,8 @@
 
 <form id="pms_<?php echo $form_name; ?>-form" class="pms-form" method="POST">
 
+    <?php do_action( 'pms_' . $form_name . '_form_top', $atts ); ?>
+
     <?php wp_nonce_field( 'pms_' . $form_name . '_form_nonce', 'pmstkn' ); ?>
 
     <ul class="pms-form-fields-wrapper">
