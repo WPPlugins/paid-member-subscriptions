@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.0.9
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,9 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.0 =
+* Small refactoring to better integrate future payment gateways
+
 = 1.0.9 =
 * [pms-restrict] shortcode has new attribute "display_to" which can take the value "not_logged_in" to show content only to logged out users
 * [pms-subscriptions] now redirects the user back from the payment gateway to the website

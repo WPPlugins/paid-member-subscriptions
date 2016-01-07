@@ -31,7 +31,7 @@
         </label>
 
     <?php endforeach; ?>
-        <p class="description"><?php echo __( 'Members subscribed to these Subscription plans will be able to view this page.', 'paid-member-subscriptions' ); ?></p>
+        <p class="description"><?php echo __( 'Members subscribed to these Subscription plan(s) will be able to view this page.', 'paid-member-subscriptions' ); ?></p>
     <?php else: ?>
         <p class="description"><?php printf( __( 'You do not have any active Subscription Plans yet. Please create them <a href="%s">here</a>', 'paid-member-subscriptions' ), admin_url( 'edit.php?post_type=pms-subscription' ) ); ?></p>
     <?php endif; ?>

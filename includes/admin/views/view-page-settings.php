@@ -91,23 +91,39 @@
                     <div class="pms-form-field-wrapper">
                         <label class="pms-form-field-label" for="payment-test-mode"><?php echo __( 'Test Mode', 'paid-member-subscriptions' ) ?></label>
 
-                        <p class="description"><input type="checkbox" id="payment-test-mode" name="pms_settings[payments][test_mode]" value="1" <?php echo ( isset( $this->options['payments']['test_mode'] ) ? 'checked' : '' ); ?> /><?php echo __( 'By checking this options you will be able to use Paid Member Subscriptions with test accounts from your payment processors.', 'paid-member-subscriptions' ); ?></p>
+                        <p class="description"><input type="checkbox" id="payment-test-mode" name="pms_settings[payments][test_mode]" value="1" <?php echo ( isset( $this->options['payments']['test_mode'] ) ? 'checked' : '' ); ?> /><?php echo __( 'By checking this option you will be able to use Paid Member Subscriptions with test accounts from your payment processors.', 'paid-member-subscriptions' ); ?></p>
                     </div>
 
                     <?php
                     $payment_gateways = pms_get_payment_gateways();
 
                     if( count( $payment_gateways ) > 1 ) {
-                        echo '<div class="pms-form-field-wrapper">';
-                        echo '<label class="pms-form-field-label">' . __( 'Active Payment Gateways', 'paid-member-subscriptions' ) . '</label>';
 
-                        foreach( $payment_gateways as $payment_gateway_slug => $payment_gateways_details ) {
-                            echo '<label>';
-                            echo '<input type="checkbox" name="pms_settings[payments][active_pay_gates][]" value="' . $payment_gateway_slug . '" ' . ( in_array( $payment_gateway_slug, $this->options['payments']['active_pay_gates'] ) ? 'checked="checked"' : '' ) . '/>';
-                            echo $payment_gateways_details['display_name_admin'];
-                            echo '</label><br />';
-                        }
+                        // Checkboxes to select active Payment Gateways
+                        echo '<div class="pms-form-field-wrapper">';
+                            echo '<label class="pms-form-field-label">' . __( 'Active Payment Gateways', 'paid-member-subscriptions' ) . '</label>';
+
+                            foreach( $payment_gateways as $payment_gateway_slug => $payment_gateways_details ) {
+                                echo '<label>';
+                                echo '<input type="checkbox" name="pms_settings[payments][active_pay_gates][]" value="' . $payment_gateway_slug . '" ' . ( in_array( $payment_gateway_slug, $this->options['payments']['active_pay_gates'] ) ? 'checked="checked"' : '' ) . '/>';
+                                echo $payment_gateways_details['display_name_admin'];
+                                echo '</label><br />';
+                            }
                         echo '</div>';
+
+                        // Select the default active Payment Gateway
+                        echo '<div class="pms-form-field-wrapper">';
+
+                            echo '<label class="pms-form-field-label" for="default-payment-gateway">' . __( 'Default Payment Gateway', 'paid-member-subscriptions' ) . '</label>';
+
+                            echo '<select id="default-payment-gateway" name="pms_settings[payments][default_payment_gateway]">';
+                                foreach( $payment_gateways as $payment_gateway_slug => $payment_gateways_details ) {
+                                    echo '<option value="' . $payment_gateway_slug . '" ' . selected( $this->options['payments']['default_payment_gateway'], $payment_gateway_slug, false ) . '>' . $payment_gateways_details['display_name_admin'] . '</option>';
+                                }
+                            echo '</select>';
+
+                        echo '</div>';
+
                     }
 
                     ?>

@@ -113,15 +113,13 @@ function pms_to_gateway( $payment_gateway_slug, $payment_data ) {
  */
 function pms_payment_gateways_webhook_catcher() {
 
-    $active_payment_gateways = pms_get_active_payment_gateways();
+    $gateways = pms_get_payment_gateways();
 
-    if( !empty( $active_payment_gateways ) ) {
-        foreach( $active_payment_gateways as $active_payment_gateway ) {
-            $gateway = pms_get_payment_gateway( $active_payment_gateway );
+    foreach( $gateways as $gateway_slug => $gateway_details ) {
+        $gateway = pms_get_payment_gateway( $gateway_slug );
 
-            if( $gateway !== null )
-                $gateway->process_webhooks();
-        }
+        if( $gateway !== null )
+            $gateway->process_webhooks();
     }
 
 }

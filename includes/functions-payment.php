@@ -184,14 +184,15 @@
         } else {
 
             $payment_gateways = pms_get_payment_gateways();
+            $default_gateway  = ( !empty( $pms_settings['payments']['default_payment_gateway'] ) ? $pms_settings['payments']['default_payment_gateway'] : 'paypal_standard' );
 
             // Output content for all payment gateways
             $output .= '<div id="pms-paygates-wrapper">';
             foreach( $pms_settings['payments']['active_pay_gates'] as $paygate_key ) {
 
                 $output .= '<label>';
-                $output .= apply_filters( 'pms_output_payment_gateway_input_radio', '<input type="radio" name="pay_gate" value="' . $paygate_key . '" />', $paygate_key );
-                $output .= '<span class="pms-paygate-name">' . $payment_gateways[$paygate_key]['display_name_user'] . '</span>';
+                    $output .= apply_filters( 'pms_output_payment_gateway_input_radio', '<input type="radio" name="pay_gate" value="' . $paygate_key . '" ' . checked( $default_gateway, $paygate_key, false ) . ' />', $paygate_key );
+                    $output .= '<span class="pms-paygate-name">' . $payment_gateways[$paygate_key]['display_name_user'] . '</span>';
                 $output .= '</label>';
 
             }
