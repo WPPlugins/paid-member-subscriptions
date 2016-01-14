@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.3.1
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,10 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.1 =
+* New PayPal IPN validation system
+* Refactoring to better integrate future payment gateways
+
 = 1.1.0 =
 * Small refactoring to better integrate future payment gateways
 
@@ -171,11 +175,9 @@ For more information please check out [Paid Member Subscriptions documentation](
 * Added Bulk Add New members feature
 
 = 1.0.1 =
-
 * Minor modifications in the readme file
 * Minor bug fix for [pms-account] shortcode
 * Updated functionality for the [pms-new-subscription] shortcode
 
 = 1.0.0 =
-
 * Initial release.

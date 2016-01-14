@@ -97,6 +97,48 @@ jQuery( function($) {
 
 
     /*
+     * Handle default payment gateways select options
+     *
+     */
+    $activePaymetGateways = $('.pms-form-field-active-payment-gateways input[type=checkbox]');
+
+    if( $activePaymetGateways.length > 0 ) {
+
+        $(document).ready( function() {
+            activateDefaultPaymentGatewayOptions();
+        });
+
+        $activePaymetGateways.click( function() {
+            activateDefaultPaymentGatewayOptions();
+        });
+
+        /*
+         * Activates the correct default payment gateway options in the select field
+         * based on the active payment gateways
+         *
+         */
+        function activateDefaultPaymentGatewayOptions() {
+            var activeGateways = [];
+
+            setTimeout( function() {
+
+                $('.pms-form-field-active-payment-gateways input[type=checkbox]:checked').each( function() {
+                    activeGateways.push( $(this).val() );
+                });
+
+                $('#default-payment-gateway').find('option').each( function() {
+                    if( activeGateways.indexOf( $(this).val() ) == -1 )
+                        $(this).attr('disabled', true);
+                    else
+                        $(this).attr('disabled', false);
+                });
+
+            }, 200 );
+        }
+    }
+
+
+    /*
      * Position the Available tags div from the e-mail settings tab
      *
      */

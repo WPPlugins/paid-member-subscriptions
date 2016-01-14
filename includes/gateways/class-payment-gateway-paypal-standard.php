@@ -77,19 +77,19 @@ Class PMS_Payment_Gateway_PayPal_Standard extends PMS_Payment_Gateway {
         // Get settings
         $settings = get_option( 'pms_settings' );
 
-
-        $ipn_listener = new PMS_IpnListener();
+        // Init IPN Verifier
+        $ipn_verifier = new PMS_IPN_Verifier();
 
         if( isset( $settings['payments']['test_mode'] ) )
-            $ipn_listener->use_sandbox = true;
+            $ipn_verifier->is_sandbox = true;
 
 
         $verified = false;
 
         // Process the IPN
         try {
-            $ipn_listener->requirePostMethod();
-            $verified = $ipn_listener->processIpn();
+            if( $ipn_verifier->checkRequestPost() )
+                $verified = $ipn_verifier->validate();
         } catch ( Exception $e ) {
 
         }

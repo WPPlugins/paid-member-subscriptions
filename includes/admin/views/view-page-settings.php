@@ -100,7 +100,7 @@
                     if( count( $payment_gateways ) > 1 ) {
 
                         // Checkboxes to select active Payment Gateways
-                        echo '<div class="pms-form-field-wrapper">';
+                        echo '<div class="pms-form-field-wrapper pms-form-field-active-payment-gateways">';
                             echo '<label class="pms-form-field-label">' . __( 'Active Payment Gateways', 'paid-member-subscriptions' ) . '</label>';
 
                             foreach( $payment_gateways as $payment_gateway_slug => $payment_gateways_details ) {

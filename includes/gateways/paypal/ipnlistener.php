@@ -90,7 +90,7 @@ class PMS_IpnListener {
             $uri = 'http://'.$this->getPaypalHost().'/cgi-bin/webscr';
             $this->post_uri = $uri;
         }
-        
+
         $ch = curl_init();
 
         curl_setopt($ch, CURLOPT_URL, $uri);

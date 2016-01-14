@@ -184,23 +184,29 @@
         } else {
 
             $payment_gateways = pms_get_payment_gateways();
-            $default_gateway  = ( !empty( $pms_settings['payments']['default_payment_gateway'] ) ? $pms_settings['payments']['default_payment_gateway'] : 'paypal_standard' );
+
+            // Set default payment gateway
+            $default_gateway  = ( !empty( $pms_settings['payments']['default_payment_gateway'] ) ? ( in_array( $pms_settings['payments']['default_payment_gateway'], $pms_settings['payments']['active_pay_gates'] ) ? $pms_settings['payments']['default_payment_gateway'] : $pms_settings['payments']['active_pay_gates'][0] ) : 'paypal_standard' );
+            $default_gateway  = ( !empty( $_POST['pay_gate'] ) ? esc_attr( $_POST['pay_gate'] ) : $default_gateway );
 
             // Output content for all payment gateways
             $output .= '<div id="pms-paygates-wrapper">';
-            foreach( $pms_settings['payments']['active_pay_gates'] as $paygate_key ) {
 
-                $output .= '<label>';
-                    $output .= apply_filters( 'pms_output_payment_gateway_input_radio', '<input type="radio" name="pay_gate" value="' . $paygate_key . '" ' . checked( $default_gateway, $paygate_key, false ) . ' />', $paygate_key );
-                    $output .= '<span class="pms-paygate-name">' . $payment_gateways[$paygate_key]['display_name_user'] . '</span>';
-                $output .= '</label>';
+                $output .= apply_filters( 'pms_get_output_payment_gateways_before', '<h3>' . __( 'Select a Payment Method', 'paid-member-subscriptions' ) . '</h3>', $pms_settings );
 
-            }
+                foreach( $pms_settings['payments']['active_pay_gates'] as $paygate_key ) {
+
+                    $output .= '<label>';
+                        $output .= apply_filters( 'pms_output_payment_gateway_input_radio', '<input type="radio" name="pay_gate" value="' . $paygate_key . '" ' . checked( $default_gateway, $paygate_key, false ) . ' />', $paygate_key );
+                        $output .= '<span class="pms-paygate-name">' . $payment_gateways[$paygate_key]['display_name_user'] . '</span>';
+                    $output .= '</label>';
+
+                }
             $output .= '</div>';
 
         }
 
-        return $output;
+        return apply_filters( 'pms_get_output_payment_gateways', $output, $pms_settings );
 
     }
 
