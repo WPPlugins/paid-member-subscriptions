@@ -53,7 +53,7 @@ function pms_pb_subscription_plans_handler( $output, $form_location, $field, $us
 
         }
 
-        return apply_filters( 'wppb_'.$form_location.'_subscription_plans_custom_field_'.$field['id'], $output, $form_location, $field, $user_id, $field_check_errors, $request_data );
+        return apply_filters( 'wppb_'.$form_location.'_subscription_plans_field', $output, $form_location, $field, $user_id, $field_check_errors, $request_data );
 
     }
 }
@@ -72,9 +72,10 @@ function pms_pb_check_subscription_plans_value( $message, $field, $request_data,
 
     $validate = PMS_Form_Handler::validate_subscription_plans( $request_data );
 
-    if( $validate == false )
-        $message = pms_errors()->get_error_message('subscription_plans');
-
+    if( $validate == false ) {
+        $code = pms_errors()->get_error_code();
+        $message = pms_errors()->get_error_message($code);
+    }
     return $message;
 }
 add_filter( 'wppb_check_form_field_subscription-plans', 'pms_pb_check_subscription_plans_value', 10, 4 );

@@ -176,6 +176,12 @@
 
         $output = '';
 
+        // Output gateways only when we have active subscription plans
+        $active_subscriptions = pms_get_subscription_plans();
+        if ( empty($active_subscriptions) ) {
+            return $output;
+        }
+
         // If there's only one payment gateway saved
         if( count( $pms_settings['payments']['active_pay_gates'] ) == 1 ) {
 

@@ -262,7 +262,13 @@
             $current_group = 1;
             $group_count = count( $subscription_plan_groups );
 
+            // If there's only one active subscription, select it by default
+            if (count($subscription_plans) == 1) {
+                $default_checked = $subscription_plans[0]->id;
+            }
+
             foreach( $subscription_plan_groups as $top_parent_id => $subscription_plans ) {
+
 
                 /*
                  * Output subscription plan fields for forms
@@ -276,7 +282,7 @@
 
                             // Output subscription plan radio button and label
                             $subscription_plan_output .= '<label>';
-                            $subscription_plan_output .= '<input type="radio" name="subscription_plans" value="' . esc_attr($subscription_plan->id) . '" ' .  ( isset( $_REQUEST['subscription_plans'] ) ? checked( $_REQUEST['subscription_plans'], $subscription_plan->id, false ) : ( $default_checked == $subscription_plan->id ? 'checked="checked"' : '' ) ) . ' />';
+                            $subscription_plan_output .= '<input type="radio" name="subscription_plans" data-price="'. esc_attr($subscription_plan->price) .'" data-duration="'. esc_attr($subscription_plan->duration) .'" value="' . esc_attr($subscription_plan->id) . '" ' .  ( isset( $_REQUEST['subscription_plans'] ) ? checked( $_REQUEST['subscription_plans'], $subscription_plan->id, false ) : ( $default_checked == $subscription_plan->id ? 'checked="checked"' : '' ) ) . ' />';
                             $subscription_plan_output .= $subscription_plan->name . '</label>';
 
                             // Output subscription plan price

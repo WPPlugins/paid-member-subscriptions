@@ -176,7 +176,7 @@ Class PMS_Form_Handler {
             // register member data only if there are active subscriptions and "subscription_plans" register shortcode param != "none"
             $registered = self::register_member_data($user_data);
 
-        // Add payment and redirect
+            // Add payment and redirect
             if ($registered) {
                 if (self::register_payment($user_data)) {
                     wp_redirect(self::get_redirect_url());
@@ -225,7 +225,7 @@ Class PMS_Form_Handler {
 
         }
 
-        if( count( pms_errors()->get_error_messages( 'subscription_plans' ) ) > 0 )
+        if( count( pms_errors()->get_error_messages() ) > 0 )
             return false;
         else
             return true;
@@ -380,8 +380,12 @@ Class PMS_Form_Handler {
 
         }
 
-        // Return true if all went well
-        return true;
+        // Check if there are any errors
+        if ( count( pms_errors()->get_error_codes() ) > 0 )
+            return false;
+        else
+            return true;
+
     }
 
 

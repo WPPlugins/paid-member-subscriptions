@@ -45,4 +45,27 @@ jQuery( function($) {
         return rtn;
     }
 
+    /*
+     * Hide "automatically renew subscription" checkbox for free/one time payments
+     *
+     */
+    jQuery(document).ready(function() {
+
+        if (jQuery('.pms-subscription-plan input[type=radio][data-duration="0"]').is(':checked')) {
+            jQuery('.pms-subscription-plan-auto-renew').hide();
+        }
+
+        jQuery('.pms-subscription-plan input[type=radio]').click(function(){
+
+            if (jQuery('.pms-subscription-plan input[type=radio][data-duration="0"]').is(':checked')) {
+                jQuery('.pms-subscription-plan-auto-renew').hide();
+            }
+            else {
+                jQuery('.pms-subscription-plan-auto-renew').show();
+            }
+        });
+
+    });
+
+
 });
