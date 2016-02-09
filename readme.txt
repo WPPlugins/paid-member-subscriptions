@@ -1,11 +1,11 @@
 === Paid Member Subscriptions - membership & content restriction ===
 Contributors: cozmoslabs, iova.mihai, madalin.ungureanu, adispiac, sareiodata, reflectionmedia
 Donate link: http://www.cozmoslabs.com/wordpress-paid-member-subscriptions/
-Tags: membership, paid membership, membership plan, membership level, member, members, subscription plans, user payments, paying users, paid users, restrict content, restrict access, content protection, content restriction
+Tags: membership, paid membership, membership plan, membership level, member, members, subscription plans, user payments, paying users, paid users, restrict content, restrict access, content protection, content restriction, recurring payments
 
 Requires at least: 3.1
-Tested up to: 4.3.1
-Stable tag: 1.1.2
+Tested up to: 4.4.2
+Stable tag: 1.1.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -131,6 +131,9 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.3 =
+* Small refactoring to better integrate future payment gateways
+
 = 1.1.2 =
 * Added possibility to load translations
 * Small refactoring to better integrate future payment gateways

@@ -28,6 +28,19 @@
 
     <div id="the-list">
 
+        <div class="plugin-card pms-add-on pms-add-on-bundle">
+            <div class="plugin-card-top">
+                <a href="http://www.cozmoslabs.com/paid-member-subscriptions-add-ons/bundle/?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-bundle-button&utm_campaign=PMS" target="_blank">
+                    <img src="<?php echo PMS_PLUGIN_DIR_URL . 'assets/images/banner-add-on-bundle.png' ?>" />
+                </a>
+
+                <h3><?php _e( 'Add-Ons Bundle', 'paid-member-subscriptions' ) ?></h3>
+                <p><?php _e( 'Get all existing & future add-ons for just 139$ ( save 70% OFF regular price )', 'paid-member-subscriptions' ) ?></p>
+                <a href="http://www.cozmoslabs.com/paid-member-subscriptions-add-ons/bundle/?utm_source=wpbackend&utm_medium=clientsite&utm_content=add-on-page-bundle-button&utm_campaign=PMS" target="_blank" class="button button-primary"><?php _e( 'View Bundle', 'paid-member-subscriptions' ) ?></a>
+
+            </div>
+        </div>
+
         <?php
         $pms_add_ons = PMS_Submenu_Page_Addons::add_ons_get_remote_content();
         $pms_get_all_plugins = get_plugins();
@@ -88,7 +101,7 @@
                         else
                             $serial_status_class = ' pms-error';
                     }
-                    echo '<div class="pms-add-on-serial-number-wrapper' . $serial_status_class . '"><input class="pms-add-on-serial-number'.$serial_status_class.'" type="text" value ="'. $serial_number .'" data-slug="'. $pms_add_on['slug'] .'" name="' . $pms_add_on['slug'] . '_serial_number" placeholder="' . __("Serial Number", 'paid-member-subscriptions') . '"/><span class="status-dot"></span><a href="#" class="button save-serial">' . __('Save', 'paid-member-subscriptions') . '</a></div>';
+                    echo '<div class="pms-add-on-serial-number-wrapper' . $serial_status_class . '"><input class="pms-add-on-serial-number'.$serial_status_class.'" type="text" value ="'. $serial_number .'" data-unique-name="'. $pms_add_on['unique_name'] .'" data-slug="'. $pms_add_on['slug'] .'" name="' . $pms_add_on['slug'] . '_serial_number" placeholder="' . __("Serial Number", 'paid-member-subscriptions') . '"/><span class="status-dot"></span><a href="#" class="button save-serial">' . __('Save', 'paid-member-subscriptions') . '</a></div>';
                 }
 
                 echo '<p class="pms-add-on-description">' . $pms_add_on['description'] . '</p>';

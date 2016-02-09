@@ -183,13 +183,14 @@ Class PMS_Submenu_Page_Addons extends PMS_Submenu_Page {
     /* ajax function to save the addon serial */
     function add_on_save_serial(){
         $pms_add_on_slug = $_POST['pms_add_on_slug'];
+        $pms_add_on_unique_name = $_POST['pms_add_on_unique_name'];
         $pms_serial_value = $_POST['pms_serial_value'];
         $response = '';
 
         if( !empty( $pms_add_on_slug ) ){
             if( !empty( $pms_serial_value ) ) {
                 update_option($pms_add_on_slug . '_serial_number', $pms_serial_value);
-                $response = PMS_Submenu_Page_Addons::add_on_check_serial_number( $pms_serial_value, $pms_add_on_slug );
+                $response = PMS_Submenu_Page_Addons::add_on_check_serial_number( $pms_serial_value, $pms_add_on_slug, $pms_add_on_unique_name );
             }
             else
                 delete_option( $pms_add_on_slug.'_serial_number' );
@@ -199,8 +200,11 @@ Class PMS_Submenu_Page_Addons extends PMS_Submenu_Page {
 
 
     //the function to check the validity of the serial number and save a variable in the DB; purely visual
-    static function add_on_check_serial_number( $serial, $add_on_slug ){
-        $remote_response = wp_remote_get( 'http://updatemetadata.cozmoslabs.com/checkserial/?serialNumberSent='.$serial );
+    static function add_on_check_serial_number( $serial, $add_on_slug, $pms_add_on_unique_name ){
+        $remote_url = 'http://updatemetadata.cozmoslabs.com/checkserial/?serialNumberSent='.$serial;
+        if( !empty( $pms_add_on_unique_name ) )
+            $remote_url = $remote_url.'&uniqueproduct='.$pms_add_on_unique_name;
+        $remote_response = wp_remote_get( $remote_url );
         $response = PMS_Submenu_Page_Addons::add_on_update_serial_status( $remote_response, $add_on_slug );
         wp_clear_scheduled_hook( "check_plugin_updates-". $add_on_slug );
         return $response;

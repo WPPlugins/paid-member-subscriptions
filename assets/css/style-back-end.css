@@ -768,6 +768,7 @@ body.post-type-pms-subscription #delete-action {
 
 .pms-add-on .pms-add-on-title {
     letter-spacing: -0.7px;
+    margin-top: 7px;
     margin-bottom: 7px;
 }
 
@@ -892,6 +893,10 @@ body.post-type-pms-subscription #delete-action {
     color: #c0392b;
 }
 
+/* Add-On Bundle */
+.pms-add-on-bundle { padding: 3px; }
+.pms-add-on-bundle h3 { margin-top: 10px; }
+.pms-add-on-bundle .plugin-card-top { padding: 0 0 15px 0; text-align: center; }
 
 /**************************************************/
 /* Smaller screens
