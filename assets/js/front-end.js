@@ -68,4 +68,35 @@ jQuery( function($) {
     });
 
 
+    /*
+     * Add field error for a given element name
+     *
+     */
+    $.pms_add_field_error = function( error, field_name ) {
+
+        if( error == '' || error == 'undefined' || field_name == '' || field_name == 'undefined' )
+            return false;
+
+        $field          = $('[name=' + field_name + ']');
+        $field_wrapper  = $field.closest('.pms-field');
+
+        error = '<p>' + error + '</p>';
+
+        if( $field_wrapper.find('.pms_field-errors-wrapper').length > 0 )
+            $field_wrapper.find('.pms_field-errors-wrapper').html( error );
+        else
+            $field_wrapper.append('<div class="pms_field-errors-wrapper pms-is-js">' + error + '</div>');
+
+    };
+
+    /*
+     * Clear all field errors added with js
+     *
+     */
+    $.pms_clean_field_errors = function() {
+
+        $('.pms_field-errors-wrapper.pms-is-js').remove();
+
+    };
+
 });
