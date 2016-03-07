@@ -81,6 +81,11 @@
     </div>
     <div class="pms-row pms-3-col pms-addons">
         <div>
+            <h3><?php _e( 'PayPal Pro and PayPal Express', 'paid-member-subscriptions' ); ?></h3>
+            <img src="<?php echo PMS_PLUGIN_DIR_URL; ?>assets/images/banner-paypal-pro-express.png" alt="PayPal Pro and PayPal Express" class="pms-addon-image" />
+            <p><?php _e( 'Accept one time or recurring payments through PayPal Pro (credit card) and/or Express Checkout.', 'paid-member-subscriptions' ); ?></p>
+        </div>
+        <div>
             <h3><?php _e( 'Recurring Payments - PayPal Standard', 'paid-member-subscriptions' ); ?></h3>
             <img src="<?php echo PMS_PLUGIN_DIR_URL; ?>assets/images/banner-recurring-payments.png" alt="Recurring Payments PayPal Standard" class="pms-addon-image" />
             <p><?php _e( 'Accept recurring payments from your members through PayPal Standard.', 'paid-member-subscriptions' ); ?></p>

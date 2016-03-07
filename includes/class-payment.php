@@ -236,6 +236,28 @@ Class PMS_Payment {
 
 
     /*
+     * Removes the payment from the database
+     *
+     */
+    public function remove() {
+
+        if( !$this->is_valid() )
+            return false;
+
+        global $wpdb;
+
+        $remove_results = $wpdb->delete( $wpdb->prefix . 'pms_payments', array( 'id' => $this->id ) );
+
+        // Can return 0 if no rows are affected
+        if( $remove_results !== false )
+            $remove_results = true;
+
+        return $remove_results;
+
+    }
+
+
+    /*
      * Check to see if payment is saved in the db
      *
      */

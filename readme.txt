@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.4.2
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,12 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.5 =
+* New: Added a delete payment action in the admin Payments table
+* Fixed: Subscription Plan custom user role is now added only on plan activation
+* Misc: Minor CSS fixes
+* Misc: Added two new hooks for the subscriptions plan table in account short code
+
 = 1.1.4 =
 * Added front-end JavaScript helper functions for add-on developers
 * Small refactoring to better integrate future payment gateways

@@ -910,3 +910,17 @@
                 'update-nag');
         }
     }
+
+
+    /*
+     *
+     * Add a notice on the PMS Settings page if SSL is not being used, because PayPal IPN postback requires HTTPS enabled
+     *
+     * */
+    if  ( !( is_ssl() ) && isset( $_REQUEST['page'] ) && ( $_REQUEST['page'] == 'pms-settings-page' ) )  {
+
+        new PMS_Add_General_Notices('pms_ipn_requires_https',
+                sprintf(__('PayPal uses Instant Payment Notification (IPN) which %1$shas been updated for increased security%2$s and now requires you to install an SSL certificate and enable HTTPS on your site in order to function properly. %3$sDismiss%4$s', 'paid-member-subscriptions'), '<a href="https://www.paypal-knowledge.com/infocenter/index?page=content&widgetview=true&id=FAQ1916&viewlocale=en_US" target="_blank">', "</a>", "<a href='" . esc_url(add_query_arg('pms_ipn_requires_https_dismiss_notification', '0')) . "'>", "</a>"),
+                'update-nag');
+
+    }

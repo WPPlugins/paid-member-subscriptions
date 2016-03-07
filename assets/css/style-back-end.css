@@ -234,6 +234,9 @@
     opacity: 1;
 }
 
+.wp-list-table.payments .column-username .pms-has-bubble .pms-bubble { margin-left: -75px; }
+.wp-list-table.payments .column-username .pms-has-bubble .pms-bubble:before { left: 75px; }
+
 .wp-list-table .pms-status-dot {
     position: relative;
     display: inline-block;

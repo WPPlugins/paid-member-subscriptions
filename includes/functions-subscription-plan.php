@@ -416,7 +416,7 @@
 
         // Add header to the plans
         if( $member )
-            $output = '<div class="pms-subscription-plans-header"><span class="pms-subscription-plan-name">' . __( 'Subscription' , 'paid-member-subscriptions' ) . '</span><span class="pms-subscription-plan-expiration">' . __( 'Expires', 'paid-member-subscriptions' ) . '</span></div>' . $output;
+            $output = '<div class="pms-subscription-plans-header"><span class="pms-subscription-plan-name">' . apply_filters( 'pms_subscription_plans_header_plan_name', __( 'Subscription' , 'paid-member-subscriptions' ) ) . '</span><span class="pms-subscription-plan-expiration">' . apply_filters( 'pms_subscription_plans_header_plan_expiration', __( 'Expires', 'paid-member-subscriptions' ) ) . '</span></div>' . $output;
 
         return apply_filters( 'pms_output_subscription_plans', $output, $include, $exclude_id_group, $member, $pms_settings, $subscription_plans );
 

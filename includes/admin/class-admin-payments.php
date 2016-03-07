@@ -17,6 +17,41 @@ Class PMS_Submenu_Page_Payments extends PMS_Submenu_Page {
         // output method
         add_action( 'pms_output_content_submenu_page_' . $this->menu_slug, array( $this, 'output' ) );
 
+        // Process different actions within the page
+        add_action( 'init', array( $this, 'process_data' ) );
+
+    }
+
+
+    /*
+     * Method that processes data on payment admin pages
+     *
+     */
+    public function process_data() {
+
+        // Verify correct nonce
+        if( !isset( $_REQUEST['_wpnonce'] ) || !wp_verify_nonce( $_REQUEST['_wpnonce'], 'pms_payment_nonce' ) )
+            return;
+
+        // Get current actions
+        $action = !empty( $_REQUEST['pms-action'] ) ? $_REQUEST['pms-action'] : '';
+
+        if( empty($action) )
+            return;
+
+
+        if( $action == 'delete_payment' ) {
+
+            // Get payment id
+            $payment_id = ( !empty( $_REQUEST['payment_id'] ) ? (int)$_REQUEST['payment_id'] : 0 );
+
+            $payment = pms_get_payment( $payment_id );
+
+            if( $payment->remove() )
+                $this->add_admin_notice( __( 'Payment successfully deleted.', 'paid-member-subscriptions' ), 'updated' );
+
+        }
+
     }
 
 

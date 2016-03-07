@@ -280,6 +280,11 @@ Class PMS_Payments_List_Table extends WP_List_Table {
         if( empty( $item['ip_address'] ) )
             return $item['username'];
 
+        // Add row actions
+        $actions = array();
+
+        // Delete row action
+        $actions['delete'] = '<a onclick="return confirm( \'' . __( "Are you sure you want to delete this Payment?", "paid-member-subscriptions" ) . ' \' )" href="' . wp_nonce_url( add_query_arg( array( 'pms-action' => 'delete_payment', 'payment_id' => $item['id'] ) ), 'pms_payment_nonce' ) . '">' . __( 'Delete', 'paid-member-subscriptions' ) . '</a>';
 
         $output = '<span class="pms-has-bubble">';
 
@@ -289,6 +294,8 @@ Class PMS_Payments_List_Table extends WP_List_Table {
                 $output .= '<div><span class="alignleft">' . __( 'IP Address', 'paid-member-subscriptions' ) . '</span><span class="alignright">' . $item['ip_address'] . '</span></div>';
             $output .= '</div>';
         $output .= '</span>';
+
+        $output .= $this->row_actions( $actions );
 
         return $output;
 

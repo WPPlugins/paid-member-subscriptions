@@ -140,15 +140,19 @@
      * Add user role to a member when the member gets subscribed to a new subscription plan
      *
      */
-    function pms_member_add_user_role( $insert_result, $user_id, $subscription_plan_id, $start_date, $expiration_date, $status ) {
+    function pms_member_add_user_role( $db_action_result, $user_id, $subscription_plan_id, $start_date, $expiration_date, $status ) {
 
-        if( !$insert_result )
+        if( !$db_action_result )
+            return;
+
+        if( $status != 'active' )
             return;
 
         pms_add_user_role( $user_id, get_post_meta( $subscription_plan_id, 'pms_subscription_plan_user_role', true ) );
 
     }
     add_action( 'pms_member_add_subscription', 'pms_member_add_user_role', 10, 6 );
+    add_action( 'pms_member_update_subscription', 'pms_member_add_user_role', 10, 6 );
 
 
     /*

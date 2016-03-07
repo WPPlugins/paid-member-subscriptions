@@ -145,12 +145,12 @@ Class PMS_Form_Handler {
 
         // Set data
         $user_data = array(
-            'user_login' => (isset($user_login) ? $user_login : trim($_POST['user_login'])),
-            'user_email' => (isset($user_email) ? $user_email : trim($_POST['user_email'])),
-            'first_name' => (isset($_POST['first_name']) ? trim($_POST['first_name']) : ''),
-            'last_name' => (isset($_POST['last_name']) ? trim($_POST['last_name']) : ''),
-            'user_pass' => (isset($pass1) ? $pass1 : $_POST['pass1']),
-            'role' => (!empty($subscriptions) ? pms_get_subscription_plan_user_role($subscriptions[0]) : get_option('default_role')),
+            'user_login'    => (isset($user_login) ? $user_login : trim($_POST['user_login'])),
+            'user_email'    => (isset($user_email) ? $user_email : trim($_POST['user_email'])),
+            'first_name'    => (isset($_POST['first_name']) ? trim($_POST['first_name']) : ''),
+            'last_name'     => (isset($_POST['last_name']) ? trim($_POST['last_name']) : ''),
+            'user_pass'     => (isset($pass1) ? $pass1 : $_POST['pass1']),
+            'role'          => get_option('default_role'),
             'subscriptions' => (isset($subscriptions) ? $subscriptions : array())
         );
 
@@ -492,7 +492,6 @@ Class PMS_Form_Handler {
         // Just in case, do not let logged out users get here
         if( !is_user_logged_in() )
             return;
-
 
         // Renew subscription
         if( isset( $_POST['pms_renew_subscription'] ) ) {
