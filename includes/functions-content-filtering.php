@@ -128,7 +128,10 @@
             ob_end_clean();
 
             // Output tagline
-            $output .= apply_filters( 'pms_upgrade_subscription_before_form', '<p>' . sprintf( __( 'Upgrade %s to:', 'paid-member-subscriptions' ), $subscription_plan->name ) . '</p>', $subscription_plan, $member );
+            if( count( $subscription_plan_upgrades ) == 1 )
+                $output .= apply_filters( 'pms_upgrade_subscription_before_form', '<p>' . sprintf( __( 'Upgrade %1$s to %2$s', 'paid-member-subscriptions' ), $subscription_plan->name, $subscription_plan_upgrades[0]->name ) . '</p>', $subscription_plan, $member );
+            else
+                $output .= apply_filters( 'pms_upgrade_subscription_before_form', '<p>' . sprintf( __( 'Upgrade %s to:', 'paid-member-subscriptions' ), $subscription_plan->name ) . '</p>', $subscription_plan, $member );
 
             // Output subscription plans
             $output .= pms_output_subscription_plans( $subscription_plan_upgrades );
@@ -216,11 +219,8 @@
             // Output tagline
             $output .= apply_filters( 'pms_renew_subscription_before_form', '<p>' . sprintf( __( 'Renew %s subscription. The subscription will be active until %s', 'paid-member-subscriptions' ), $subscription_plan->name, $renew_expiration_date ) . '</p>', $subscription_plan, $member );
 
-            // Hidden subscription plan field
-            $output .= '<input type="hidden" name="subscription_plans" value="' . esc_attr( $subscription_plan->id ) . '" />';
-
-            // Output the payment gateways
-            $output .= pms_get_output_payment_gateways();
+            // Output subscription plans
+            $output .= pms_output_subscription_plans( array($subscription_plan) );
 
             // Used to output the Billing Information and Credit Card form
             ob_start();
@@ -343,11 +343,8 @@
 
         $output .= apply_filters( 'pms_retry_payment_subscription_confirmation_message', '<p>' . sprintf( __( 'Your %s subscription is still pending. Do you wish to retry the payment?', 'paid-member-subscriptions' ) . '</p>', $subscription_plan->name ), $subscription_plan );
 
-        // Hidden subscription plan field
-        $output .= '<input type="hidden" name="subscription_plans" value="' . esc_attr( $subscription_plan->id ) . '" />';
-
-        // Output the payment gateways
-        $output .= pms_get_output_payment_gateways();
+        // Output subscription plans
+        $output .= pms_output_subscription_plans( array($subscription_plan) );
 
         // Used to output the Billing Information and Credit Card form
         ob_start();

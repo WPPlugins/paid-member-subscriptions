@@ -74,7 +74,7 @@
 }
 
 .pms-subscription-plan input {
-    margin-right: 10px;
+    margin-right: 7px;
 }
 
 .pms-subscription-plan-description {
@@ -141,7 +141,7 @@
     display: inline-block;
     width: auto;
     float: none;
-    margin-right: 10px !important;
+    margin-right: 7px !important;
 }
 
 .wppb-form-field.wppb-subscription-plans span.description {
@@ -161,5 +161,20 @@
 }
 
 #pms-paygates-wrapper > label {
-    margin-right: 15px;
+    margin-right: 20px;
+}
+
+#pms-paygates-wrapper > label input[type=radio] {
+    margin-right: 7px;
+}
+
+/**************************************************/
+/* Auto-Renew Checkbox
+/**************************************************/
+.pms-subscription-plan-auto-renew {
+    margin-bottom: 1em;
+}
+
+.pms-subscription-plan-auto-renew input[type=checkbox] {
+    margin-right: 7px;
 }

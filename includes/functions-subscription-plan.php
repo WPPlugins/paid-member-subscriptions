@@ -259,26 +259,31 @@
          */
         if( !empty( $subscription_plan_groups ) ) {
 
-            $current_group = 1;
-            $group_count = count( $subscription_plan_groups );
+            if( !$member && count( $subscription_plan_groups ) == 1 && count( $subscription_plan_groups[ key($subscription_plan_groups) ] ) == 1 ) {
 
-            // If there's only one active subscription, select it by default
-            if (count($subscription_plans) == 1) {
-                $default_checked = $subscription_plans[0]->id;
-            }
+                $output .= '<input type="hidden" name="subscription_plans" value="' . esc_attr( $subscription_plan_groups[ key($subscription_plan_groups) ][0]->id ) . '" />';;
 
-            foreach( $subscription_plan_groups as $top_parent_id => $subscription_plans ) {
+            } else {
 
+                $current_group = 1;
+                $group_count = count( $subscription_plan_groups );
 
-                /*
-                 * Output subscription plan fields for forms
-                 */
-                if( !$member ) {
+                // If there's only one active subscription, select it by default
+                if (count($subscription_plans) == 1) {
+                    $default_checked = $subscription_plans[0]->id;
+                }
 
-                    foreach( $subscription_plans as $subscription_plan ) {
+                foreach( $subscription_plan_groups as $top_parent_id => $subscription_plans ) {
 
-                        // Output subscription plan wrapper
-                        $subscription_plan_output = '<div class="pms-subscription-plan">';
+                    /*
+                     * Output subscription plan fields for forms
+                     */
+                    if( !$member ) {
+
+                        foreach( $subscription_plans as $subscription_plan ) {
+
+                            // Output subscription plan wrapper
+                            $subscription_plan_output = '<div class="pms-subscription-plan">';
 
                             // Output subscription plan radio button and label
                             $subscription_plan_output .= '<label>';
@@ -326,20 +331,20 @@
                             if( !empty($subscription_plan->description) )
                                 $subscription_plan_output .= '<div class="pms-subscription-plan-description">' . $subscription_plan->description . '</div>';
 
-                        $subscription_plan_output .= '</div>';
+                            $subscription_plan_output .= '</div>';
 
-                        // Modify the entire subscription plan output if desired
-                        $output .= apply_filters( 'pms_subscription_plan_output', $subscription_plan_output, $subscription_plan );
+                            // Modify the entire subscription plan output if desired
+                            $output .= apply_filters( 'pms_subscription_plan_output', $subscription_plan_output, $subscription_plan );
 
-                    }
+                        }
 
-                /*
-                 * Output subscription plans with different action
-                 */
-                } else {
+                        /*
+                         * Output subscription plans with different action
+                         */
+                    } else {
 
-                    foreach( $subscription_plans as $subscription_plan ) {
-                        $output .= '<div class="pms-subscription-plan pms-subscription-plan-has-actions' . ($current_group == $group_count ? ' pms-last' : '') . '">';
+                        foreach( $subscription_plans as $subscription_plan ) {
+                            $output .= '<div class="pms-subscription-plan pms-subscription-plan-has-actions' . ($current_group == $group_count ? ' pms-last' : '') . '">';
 
                             // Get member subscription data
                             $member_subscription = $member->get_subscription( $subscription_plan->id );
@@ -365,48 +370,51 @@
                             // Subscription plan actions
                             $output .= '<span class="pms-subscription-plan-actions">';
 
-                                if( $member_subscription['status'] != 'pending' ) {
+                            if( $member_subscription['status'] != 'pending' ) {
 
-                                    // Add extra subscription plan actions at the beginning
-                                    $output .= apply_filters( 'pms_output_subscription_plan_before_actions', '', $subscription_plan, $member_subscription );
+                                // Add extra subscription plan actions at the beginning
+                                $output .= apply_filters( 'pms_output_subscription_plan_before_actions', '', $subscription_plan, $member_subscription );
 
-                                    // Get plan upgrades
-                                    $plan_upgrades = pms_get_subscription_plan_upgrades( $subscription_plan->id );
-                                    if( !empty($plan_upgrades) )
-                                        $output .= apply_filters( 'pms_output_subscription_plan_action_upgrade', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'upgrade_subscription', 'subscription_plan' => $subscription_plan->id ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Upgrade', 'paid-member-subscriptions' ) . '</a>' );
+                                // Get plan upgrades
+                                $plan_upgrades = pms_get_subscription_plan_upgrades( $subscription_plan->id );
+                                if( !empty($plan_upgrades) )
+                                    $output .= apply_filters( 'pms_output_subscription_plan_action_upgrade', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'upgrade_subscription', 'subscription_plan' => $subscription_plan->id ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Upgrade', 'paid-member-subscriptions' ) . '</a>' );
 
-                                    // Number of days before expiration to show the renewal action
-                                    $renewal_display_time = apply_filters( 'pms_output_subscription_plan_action_renewal_time', 15 );
+                                // Number of days before expiration to show the renewal action
+                                $renewal_display_time = apply_filters( 'pms_output_subscription_plan_action_renewal_time', 15 );
 
-                                    if( empty( $member_subscription['payment_profile_id'] ) && strtotime( $member_subscription['expiration_date'] ) - time() < $renewal_display_time * 86400 )
-                                        $output .= apply_filters( 'pms_output_subscription_plan_action_renewal', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'renew_subscription', 'subscription_plan' => $subscription_plan->id ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Renew', 'paid-member-subscriptions' ) . '</a>', $subscription_plan, $member_subscription, $member->user_id );
+                                if( empty( $member_subscription['payment_profile_id'] ) && strtotime( $member_subscription['expiration_date'] ) - time() < $renewal_display_time * 86400 )
+                                    $output .= apply_filters( 'pms_output_subscription_plan_action_renewal', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'renew_subscription', 'subscription_plan' => $subscription_plan->id ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Renew', 'paid-member-subscriptions' ) . '</a>', $subscription_plan, $member_subscription, $member->user_id );
 
-                                    if( $member_subscription['status'] != 'pending' )
-                                        $output .= apply_filters( 'pms_output_subscription_plan_action_cancel', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'cancel_subscription', 'subscription_plan' => $subscription_plan->id  ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Cancel', 'paid-member-subscriptions' ) . '</a>', $subscription_plan, $member_subscription, $member->user_id );
+                                if( $member_subscription['status'] != 'pending' )
+                                    $output .= apply_filters( 'pms_output_subscription_plan_action_cancel', '<a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'cancel_subscription', 'subscription_plan' => $subscription_plan->id  ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Cancel', 'paid-member-subscriptions' ) . '</a>', $subscription_plan, $member_subscription, $member->user_id );
 
-                                    // Add extra subscription plan actions at the end
-                                    $output .= apply_filters( 'pms_output_subscription_plan_after_actions', '', $subscription_plan, $member_subscription );
+                                // Add extra subscription plan actions at the end
+                                $output .= apply_filters( 'pms_output_subscription_plan_after_actions', '', $subscription_plan, $member_subscription );
 
-                                } else {
+                            } else {
 
-                                    $output .= apply_filters( 'pms_output_subscription_plan_pending_message', '<span><i>' . __( 'Pending subscription', 'paid-member-subscriptions' ) . '</i></span>', $subscription_plan, $member_subscription );
+                                $output .= apply_filters( 'pms_output_subscription_plan_pending_message', '<span><i>' . __( 'Pending subscription', 'paid-member-subscriptions' ) . '</i></span>', $subscription_plan, $member_subscription );
 
-                                    if( $subscription_plan->price > 0 )
-                                        $output .= apply_filters( 'pms_output_subscription_plan_pending_retry_payment', '<i>' . '<div class="pms-action-retry-payment-wrapper"><a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'retry_payment_subscription', 'subscription_plan' => $subscription_plan->id  ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Retry payment', 'paid-member-subscriptions' ) . '</a></div>' . '</i>'  );
+                                if( $subscription_plan->price > 0 )
+                                    $output .= apply_filters( 'pms_output_subscription_plan_pending_retry_payment', '<i>' . '<div class="pms-action-retry-payment-wrapper"><a href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'retry_payment_subscription', 'subscription_plan' => $subscription_plan->id  ) ), 'pms_member_nonce', 'pmstkn' ) ) . '">' . __( 'Retry payment', 'paid-member-subscriptions' ) . '</a></div>' . '</i>'  );
 
-                                }
+                            }
 
                             $output .= '</span>';
 
-                        $output .= '</div>';
+                            $output .= '</div>';
+
+                        }
 
                     }
 
+
+                    $current_group++;
                 }
 
-
-                $current_group++;
             }
+
         }
 
         // Add error message if no plans have been selected

@@ -20,6 +20,8 @@ Class PMS_Payment {
 
     public $ip_address;
 
+    public $discount_code;
+
     public function __construct( $id = 0 ) {
 
         // Return if no id provided
@@ -49,6 +51,7 @@ Class PMS_Payment {
         $this->profile_id      = ( isset( $data['profile_id'] ) ? $data['profile_id'] : '' );
         $this->ip_address      = ( isset( $data['ip_address'] ) ? $data['ip_address'] : '' );
         $this->logs            = ( isset( $data['logs'] ) ? json_decode( $data['logs'], ARRAY_A ) : '' );
+        $this->discount_code   = ( isset( $data['discount_code'] ) ? $data['discount_code'] : '' );
 
     }
 

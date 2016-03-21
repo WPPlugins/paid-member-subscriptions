@@ -175,7 +175,8 @@ Class PMS_Payments_List_Table extends WP_List_Table {
                 'type'          => pms_get_payment_type_name( $payment->type ),
                 'transaction_id'=> $payment->transaction_id,
                 'status'        => $payment->status,
-                'ip_address'    => $payment->ip_address
+                'ip_address'    => $payment->ip_address,
+                'discount_code' => $payment->discount_code
             );
         }
 
@@ -337,6 +338,45 @@ Class PMS_Payments_List_Table extends WP_List_Table {
         $output .= ( isset( $payment_statuses[ $item['status'] ] ) ? $payment_statuses[ $item['status'] ] : $item['status'] );
 
         return $output;
+
+    }
+
+
+    /*
+     * Return data that will be displayed in the amount column
+     *
+     * @param array $item   - data of the current row
+     *
+     * @return string
+     *
+     */
+    public function column_amount( $item ) {
+
+        // Get currency symbol to display next to amount
+        $currency_symbol = '';
+        if ( get_option('pms_settings') ) {
+
+            $settings = get_option('pms_settings');
+            if ( ( function_exists('pms_get_currency_symbol') ) && isset( $settings['payments']['currency'] ) )
+                $currency_symbol = pms_get_currency_symbol( $settings['payments']['currency'] );
+        }
+
+        // Check if discount code was used for this payment
+        if ( !empty($item['discount_code']) ) {
+            $output = '<span class="pms-has-bubble">';
+
+            $output .= $item['amount'] . $currency_symbol . '<span class="pms-discount-dot"> % </span>';
+
+            $output .= '<div class="pms-bubble">';
+            $output .= '<div><span class="alignleft">' . __('Discount code', 'paid-member-subscriptions') . '</span><span class="alignright">' . $item['discount_code'] . '</span></div>';
+            $output .= '</div>';
+
+            $output .= '</span>';
+
+            return $output;
+        }
+        else
+            return $item['amount'] . $currency_symbol;
 
     }
 

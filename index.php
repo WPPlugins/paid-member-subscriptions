@@ -3,7 +3,7 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.1.5
+ * Version: 1.1.6
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
@@ -137,6 +137,8 @@ Class Paid_Member_Subscriptions {
 
             $this->create_tables();
 
+            do_action('pms_update_check');
+
             update_option( 'pms_version', PMS_VERSION );
         }
 
@@ -176,7 +178,7 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-        define( 'PMS_VERSION', '1.1.5' );
+        define( 'PMS_VERSION', '1.1.6' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -514,6 +516,7 @@ Class Paid_Member_Subscriptions {
           profile_id varchar(32) NOT NULL,
           logs longtext NOT NULL,
           ip_address varchar(32) NOT NULL,
+          discount_code varchar(64) NOT NULL,
           UNIQUE KEY id (id),
           KEY user_id (user_id)
         ) {$charset_collate};";

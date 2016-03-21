@@ -261,6 +261,23 @@
     border-color: #f39c12;
 }
 
+.wp-list-table .pms-discount-dot {
+    position: relative;
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    border-radius: 50%;
+    -moz-border-radius: 50%;
+    -webkit-border-radius: 50%;
+    background: #7cbd91;
+    color: #fff;
+    text-align: center;
+    font-family: Verdana;
+    font-size: 11px;
+    left: 10px;
+    font-weight: bold;
+}
+
 
 /**************************************************/
 /* Tables styling: Members list

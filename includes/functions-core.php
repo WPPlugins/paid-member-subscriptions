@@ -893,6 +893,31 @@
     }
 
 
+    /*
+     *
+     * Function that moves corresponding discount codes for payments (previously saved in "pms_payment_id_discount_code" option - until version 1.1.6) to the PMS Payments table under the "discount_code" column
+     *
+     * */
+    function pms_move_previous_discount_codes_in_payments_table(){
+
+        $payment_discount_array = get_option( 'pms_payment_id_discount_code', array() );
+
+        if ( !empty($payment_discount_array) ) {
+
+            foreach ($payment_discount_array as $payment_id => $discount_code) {
+                if (class_exists('PMS_Payment')) {
+                    $payment = new PMS_Payment($payment_id);
+                    $payment->update(array('discount_code' => $discount_code));
+                }
+            }
+
+            delete_option('pms_payment_id_discount_code');
+        }
+
+    }
+    add_action( 'pms_update_check' , 'pms_move_previous_discount_codes_in_payments_table');
+
+
 
     /*
      *

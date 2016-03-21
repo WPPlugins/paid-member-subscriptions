@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.4.2
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,11 +134,17 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.6 =
+* New: Added a new developer hook "pms_update_check" that executes when the plugin updates automatically
+* New: Refactored display of the subscription plans when only one option is available from single input radio field to hidden field
+* Misc: Discount Code code is now saved in the payments table and is displayed in the admin area for each payment that was made with a discount code
+* Misc: Minor front-end CSS improvements
+
 = 1.1.5 =
 * New: Added a delete payment action in the admin Payments table
+* New: Added two new hooks for the subscriptions plan table in account short code
 * Fixed: Subscription Plan custom user role is now added only on plan activation
 * Misc: Minor CSS fixes
-* Misc: Added two new hooks for the subscriptions plan table in account short code
 
 = 1.1.4 =
 * Added front-end JavaScript helper functions for add-on developers
