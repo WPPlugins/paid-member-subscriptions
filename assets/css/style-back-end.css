@@ -423,6 +423,20 @@
     font-weight: bold;
 }
 
+.pms-form-field-wrapper .medium {
+    min-width: 200px;
+}
+
+.pms-form-field-wrapper span.readonly {
+    display: inline-block;
+    padding: 3px 5px;
+    background-color: #e8e8e8;
+    max-width: 350px;
+    box-sizing: border-box;
+    margin-bottom: 0;
+    line-height: 21px;
+}
+
 .pms-form-field-wrapper input,
 .pms-form-field-wrapper textarea,
 .pms-form-field-wrapper select {
@@ -551,16 +565,6 @@ body.post-type-pms-subscription #delete-action {
 /**************************************************/
 /* Members add new/edit page
 /**************************************************/
-#pms-form-edit-member .pms-form-field-user-name span {
-    display: block;
-    padding: 3px 5px;
-    background-color: #e8e8e8;
-    max-width: 350px;
-    box-sizing: border-box;
-    margin-bottom: 0;
-    line-height: 21px;
-}
-
 .wp-list-table.member-subscriptions tr {
     transition: all 0.15s ease-in-out;
 }

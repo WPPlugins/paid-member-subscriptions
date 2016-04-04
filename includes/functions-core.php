@@ -936,6 +936,20 @@
         }
     }
 
+    /*
+     *
+     * Function that saves the user last login time in usermeta table; we use this to send email reminders after a certain time has passed since last login
+     *
+     * */
+    function pms_save_user_last_login($login, $user) {
+
+        $user = get_user_by('login',$login);
+        $now = date('Y-m-d H:i:s');
+        update_user_meta( $user->ID, 'last_login', $now );
+
+    }
+    add_action( 'wp_login', 'pms_save_user_last_login', 9, 2);
+
 
     /*
      *

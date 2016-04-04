@@ -30,13 +30,13 @@ Class PMS_Emails{
     function send_emails( $update_result, $user_id, $subscription_plan_id, $start_date, $expiration_date, $status ){
         if( $update_result ){
             if( $status == 'active' ){
-                PMS_Emails::pms_mail( 'activate', $user_id, $subscription_plan_id );
+                PMS_Emails::pms_mail( 'activate', $user_id, $subscription_plan_id, $start_date, $expiration_date );
             }
             else if( $status == 'canceled' ){
-                PMS_Emails::pms_mail( 'cancel', $user_id, $subscription_plan_id );
+                PMS_Emails::pms_mail( 'cancel', $user_id, $subscription_plan_id, $start_date, $expiration_date );
             }
             else if( $status == 'expired' ){
-                PMS_Emails::pms_mail( 'expired', $user_id, $subscription_plan_id );
+                PMS_Emails::pms_mail( 'expired', $user_id, $subscription_plan_id, $start_date, $expiration_date );
             }
         }
     }
@@ -53,7 +53,7 @@ Class PMS_Emails{
      * @param $user_id
      * @param $subscription_plan_id
      */
-    static function pms_mail( $action, $user_id, $subscription_plan_id ){
+    static function pms_mail( $action, $user_id, $subscription_plan_id, $start_date, $expiration_date ){
 
         $user_info = get_userdata( $user_id );
 
@@ -71,8 +71,8 @@ Class PMS_Emails{
         else
             $email_content = $email_default_content[$action];
 
-        $email_subject = PMS_Merge_Tags::pms_process_merge_tags( $email_subject, $user_info, $subscription_plan_id );
-        $email_content = PMS_Merge_Tags::pms_process_merge_tags( $email_content, $user_info, $subscription_plan_id );
+        $email_subject = PMS_Merge_Tags::pms_process_merge_tags( $email_subject, $user_info, $subscription_plan_id, $start_date, $expiration_date, $action );
+        $email_content = nl2br( PMS_Merge_Tags::pms_process_merge_tags( $email_content, $user_info, $subscription_plan_id, $start_date, $expiration_date, $action ) );
 
         //we add this filter to enable html encoding
         add_filter( 'wp_mail_content_type', create_function('', 'return "text/html"; ') );

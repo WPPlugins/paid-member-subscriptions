@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.4.2
-Stable tag: 1.1.6
+Stable tag: 1.1.7
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,6 +15,8 @@ Accept user payments, create subscription plans and restrict content on your mem
 == Description ==
 
 **Paid Member Subscriptions is membership made easy.**
+
+**Like this plugin?** Consider leaving a [5 star review](https://wordpress.org/support/view/plugin-reviews/paid-member-subscriptions?filter=5).
 
 It offers a complete membership solution, allowing you to accept member payments, manage members, create subscription plans and restrict access to premium content.
 
@@ -134,6 +136,12 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.7 =
+* New: Admins can now edit payments from the WordPress admin area
+* New: The user's last login time is now saved in the 'last_login' user's meta, for usage by add-on developers
+* Misc: Member Subscription start time is saved now as the current time, not the one at the ending of the day
+* Misc: Extended the PMS_Email class with new functionality
+
 = 1.1.6 =
 * New: Added a new developer hook "pms_update_check" that executes when the plugin updates automatically
 * New: Refactored display of the subscription plans when only one option is available from single input radio field to hidden field

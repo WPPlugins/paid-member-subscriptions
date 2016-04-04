@@ -298,7 +298,7 @@ Class PMS_Form_Handler {
                 $status = 'pending';
             }
 
-            $member->add_subscription( $subscription_plan->id, date('Y-m-d 23:59:59'), $subscription_plan->get_expiration_date(), $status );
+            $member->add_subscription( $subscription_plan->id, date('Y-m-d H:i:s'), $subscription_plan->get_expiration_date(), $status );
         }
 
         // If all good return true, so we know everything went as planned
@@ -701,7 +701,7 @@ Class PMS_Form_Handler {
                         do_action( 'pms_free_subscription_before_upgrade_subscription', $member_subscription->id );
 
                         $member->remove_subscription( $member_subscription->id );
-                        $member->add_subscription( $subscription_plan->id, date('Y-m-d 23:59:59'), $subscription_plan->get_expiration_date(), 'active' );
+                        $member->add_subscription( $subscription_plan->id, date('Y-m-d H:i:s'), $subscription_plan->get_expiration_date(), 'active' );
 
                         do_action( 'pms_free_subscription_after_upgrade_subscription', $member_subscription->id );
                     }

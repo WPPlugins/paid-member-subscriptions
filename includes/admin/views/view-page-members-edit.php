@@ -19,7 +19,7 @@
             <label class="pms-form-field-label"><?php echo __( 'Username', 'paid-member-subscriptions' ); ?></label>
             <input type="hidden" id="pms-member-user-id" name="pms-member-user-id" class="widefat" value="<?php echo $member->user_id; ?>" />
 
-            <span><strong><?php echo $member->username; ?></strong></span>
+            <span class="readonly medium"><strong><?php echo $member->username; ?></strong></span>
 
         </div>
 

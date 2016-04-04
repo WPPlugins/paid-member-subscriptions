@@ -13,12 +13,27 @@ Class PMS_Submenu_Page_Payments extends PMS_Submenu_Page {
      */
     public function init() {
 
+        // Enqueue admin scripts
+        add_action( 'pms_submenu_page_enqueue_admin_scripts_' . $this->menu_slug, array( $this, 'admin_scripts' ) );
+
         // Hook the output method to the parent's class action for output instead of overwriting the
         // output method
         add_action( 'pms_output_content_submenu_page_' . $this->menu_slug, array( $this, 'output' ) );
 
         // Process different actions within the page
         add_action( 'init', array( $this, 'process_data' ) );
+
+    }
+
+
+    /*
+     * Method to enqueue admin scripts
+     *
+     */
+    public function admin_scripts() {
+
+        wp_enqueue_script( 'jquery-ui-datepicker' );
+        wp_enqueue_style('jquery-style', 'http://ajax.googleapis.com/ajax/libs/jqueryui/1.8.2/themes/smoothness/jquery-ui.css');
 
     }
 
@@ -40,6 +55,7 @@ Class PMS_Submenu_Page_Payments extends PMS_Submenu_Page {
             return;
 
 
+        // Deleting a payment
         if( $action == 'delete_payment' ) {
 
             // Get payment id
@@ -52,6 +68,53 @@ Class PMS_Submenu_Page_Payments extends PMS_Submenu_Page {
 
         }
 
+
+        // Saving / editing a payment
+        if( $action == 'edit_payment' ) {
+
+            // Get payment id
+            $payment_id = ( !empty( $_REQUEST['payment_id'] ) ? (int)$_REQUEST['payment_id'] : 0 );
+
+            // Do nothing if there's no payment to work with
+            if( $payment_id == 0 )
+                return;
+
+            // Get payment and extract the object/payment vars with their value
+            $payment = pms_get_payment( $payment_id );
+            $payment_vars = get_object_vars($payment);
+
+            // Pass through each payment var and see if the value provided by the admin is different
+            foreach( $payment_vars as $payment_var => $payment_var_val ) {
+
+                // Get the value from the form field
+                $post_field_value = isset( $_POST['pms-payment-' . str_replace('_', '-', $payment_var) ] ) ? trim( $_POST['pms-payment-' . str_replace('_', '-', $payment_var) ] ) : '';
+
+                // If the form value exists and differs from the one saved in the payment
+                // replace it, if not simply unset the value from the object vars array
+                if( $post_field_value !== '' && $post_field_value != $payment_var_val )
+                    $payment_vars[$payment_var] = $post_field_value;
+                else
+                    unset( $payment_vars[$payment_var] );
+            }
+
+            // Subscription_id needs to be subscription_plan_id
+            // This is not very consistent and should be modified
+            if( !empty( $payment_vars['subscription_id'] ) ) {
+                $payment_vars['subscription_plan_id'] = $payment_vars['subscription_id'];
+                unset( $payment_vars['subscription_id'] );
+            }
+
+            // Update payment
+            if( empty( $payment_vars ) )
+                $updated = true;
+            else
+                $updated = $payment->update( $payment_vars );
+
+            if( $updated )
+                $this->add_admin_notice( __( 'Payment successfully updated.', 'paid-member-subscriptions' ), 'updated' );
+
+        }
+
     }
 
 
@@ -61,7 +124,13 @@ Class PMS_Submenu_Page_Payments extends PMS_Submenu_Page {
      */
     public function output() {
 
-        include_once 'views/view-page-payments-list-table.php';
+        // Display the edit payment view
+        if( isset( $_GET['pms-action'] ) && $_GET['pms-action'] == 'edit_payment' && !empty( $_GET['payment_id'] ) )
+            include_once 'views/view-page-payments-edit.php';
+
+        // Display all payments table
+        else
+            include_once 'views/view-page-payments-list-table.php';
 
     }
 

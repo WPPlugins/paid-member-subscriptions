@@ -193,7 +193,7 @@ Class PMS_Payment_Gateway_PayPal_Standard extends PMS_Payment_Gateway {
 
                                 $new_subscription_plan = pms_get_subscription_plan( $payment_data['subscription_id'] );
 
-                                $member->add_subscription( $new_subscription_plan->id, date('Y-m-d 23:59:59'), $new_subscription_plan->get_expiration_date(), 'active' );
+                                $member->add_subscription( $new_subscription_plan->id, date('Y-m-d H:i:s'), $new_subscription_plan->get_expiration_date(), 'active' );
 
                                 do_action( 'pms_paypal_web_accept_after_upgrade_subscription', $member_subscription->id, $payment_data, $post_data );
                             }

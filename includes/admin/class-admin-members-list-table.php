@@ -285,7 +285,7 @@ Class PMS_Members_List_Table extends WP_List_Table {
         $actions = array();
 
         // Add an edit user action for each member
-        $actions['edit'] = '<a href="' . add_query_arg( array( 'pms-action' => 'edit_member', 'member_id' => $item['user_id'] ) ) . '">' . __( 'Edit', 'paid-member-subscriptions' ) . '</a>';
+        $actions['edit'] = '<a href="' . add_query_arg( array( 'pms-action' => 'edit_member', 'member_id' => $item['user_id'] ) ) . '">' . __( 'Edit Member', 'paid-member-subscriptions' ) . '</a>';
 
         // Return value saved for username and also the row actions
         return $item['username'] . $this->row_actions( $actions );
