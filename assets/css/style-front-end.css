@@ -83,6 +83,10 @@
     margin-left: 24px;
 }
 
+.pms-subscription-plan.pms-hidden .pms-subscription-plan-description {
+    margin-left: 0;
+}
+
 .pms-subscription-plan.pms-last,
 .pms-subscription-plans-group-wrapper.pms-last {
     border-bottom: 0;
@@ -178,3 +182,15 @@
 .pms-subscription-plan-auto-renew input[type=checkbox] {
     margin-right: 7px;
 }
+
+/**************************************************/
+/* Tables
+/**************************************************/
+.pms-table,
+.pms-table th,
+.pms-table td { border: 1px solid #e1e1e1; }
+
+.pms-table { border-width: 1px 0 0 1px; }
+
+.pms-table th,
+.pms-table td { border-width: 0 1px 1px 0; }

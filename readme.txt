@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.4.2
-Stable tag: 1.1.7
+Stable tag: 1.1.8
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,11 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.1.8 =
+* New: Added new shortcode [pms-payment-history] to display the user's payment history
+* Fixed: Subscription price and description show up once again on front end forms when only one subscription plan is present
+* Fixed: Fixed issues with PMS_Email class that throw PHP notices
+
 = 1.1.7 =
 * New: Admins can now edit payments from the WordPress admin area
 * New: The user's last login time is now saved in the 'last_login' user's meta, for usage by add-on developers

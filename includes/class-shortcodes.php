@@ -15,7 +15,8 @@ Class PMS_Shortcodes {
             'pms-edit-profile'     => __CLASS__ . '::edit_profile_form',
             'pms-login'            => __CLASS__ . '::login_form',
             'pms-recover-password' => __CLASS__ . '::recover_password_form',
-            'pms-restrict'         => __CLASS__ . '::restrict_content'
+            'pms-restrict'         => __CLASS__ . '::restrict_content',
+            'pms-payment-history'  => __CLASS__ . '::payment_history'
         );
 
         foreach( $shortcodes as $shortcode_tag => $shortcode_func ) {
@@ -463,6 +464,35 @@ Class PMS_Shortcodes {
                 return $message;
 
         }
+
+    }
+
+
+    /*
+     * Displays the user's payments in a table
+     *
+     */
+    public static function payment_history( $atts, $content = null ) {
+
+        $args = shortcode_atts( array(
+            'number_per_page' => ''
+        ), $atts );
+
+        $user_id = pms_get_current_user_id();
+
+        if( $user_id == 0 )
+            return '';
+
+        // Start output buffering
+        ob_start();
+
+        include 'views/shortcodes/view-shortcode-payment-history.php';
+
+        $output = ob_get_contents();
+        ob_end_clean();
+
+        return $output;
+
 
     }
 

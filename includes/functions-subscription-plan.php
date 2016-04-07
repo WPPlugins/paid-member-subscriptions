@@ -253,7 +253,6 @@
             }
         }
 
-
         /*
          * Display the information for each plan
          */
@@ -261,7 +260,26 @@
 
             if( !$member && count( $subscription_plan_groups ) == 1 && count( $subscription_plan_groups[ key($subscription_plan_groups) ] ) == 1 ) {
 
-                $output .= '<input type="hidden" name="subscription_plans" value="' . esc_attr( $subscription_plan_groups[ key($subscription_plan_groups) ][0]->id ) . '" />';;
+                $subscription_plan = $subscription_plan_groups[ key($subscription_plan_groups) ][0];
+
+                // Output subscription plan wrapper
+                $subscription_plan_output = '<div class="pms-subscription-plan pms-hidden">';
+
+                // Output subscription plan hidden input and label
+                $subscription_plan_output .= '<input type="hidden" name="subscription_plans" data-price="'. esc_attr($subscription_plan->price) .'" data-duration="'. esc_attr($subscription_plan->duration) .'" value="' . esc_attr( $subscription_plan->id ) . '" />';
+                $subscription_plan_output .= '<label>' . $subscription_plan->name . '</label>';
+
+                // Output subscription plan price
+                $subscription_plan_output .= pms_get_output_subscription_plan_price( $subscription_plan );
+
+                // Description
+                if( !empty($subscription_plan->description) )
+                    $subscription_plan_output .= '<div class="pms-subscription-plan-description">' . $subscription_plan->description . '</div>';
+
+                $subscription_plan_output .= '</div>';
+
+                // Modify the entire subscription plan output if desired
+                $output .= apply_filters( 'pms_subscription_plan_output', $subscription_plan_output, $subscription_plan );
 
             } else {
 
@@ -291,41 +309,7 @@
                             $subscription_plan_output .= $subscription_plan->name . '</label>';
 
                             // Output subscription plan price
-                            if( $subscription_plan->price == 0 )
-                                $price_output = '<span class="pms-subscription-plan-price">' . __( 'Free', 'paid-member-subscriptions' ) . '</span>';
-                            else {
-                                $currency_symbol='';
-                                if ( ( function_exists('pms_get_currency_symbol') ) && isset( $pms_settings['payments']['currency'] ) )
-                                    $currency_symbol = pms_get_currency_symbol( $pms_settings['payments']['currency'] );
-
-                                $price_output = '<span class="pms-subscription-plan-price">' . $subscription_plan->price . '</span>' . ' ' . '<span class="pms-subscription-plan-currency">' . $currency_symbol . '</span>';
-                            }
-
-                            $subscription_plan_output .= apply_filters( 'pms_subscription_plan_output_price', '<span class="pms-divider"> - </span>' . $price_output, $subscription_plan );
-
-                            if( $subscription_plan->duration == 0 )
-                                $duration_output = apply_filters( 'pms_subscription_plan_output_duration_unlimited', '', $subscription_plan );
-                            else {
-                                $duration = '';
-                                switch ($subscription_plan->duration_unit) {
-                                    case 'day':
-                                        $duration = sprintf( _n( '%s Day', '%s Days', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
-                                        break;
-                                    case 'week':
-                                        $duration = sprintf( _n( '%s Week', '%s Weeks', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
-                                        break;
-                                    case 'month':
-                                        $duration = sprintf( _n( '%s Month', '%s Months', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
-                                        break;
-                                    case 'year':
-                                        $duration = sprintf( _n( '%s Year', '%s Years', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
-                                        break;
-                                }
-
-                                $duration_output = apply_filters('pms_subscription_plan_output_duration_limited', '<span class="pms-divider"> / </span>' . $duration, $subscription_plan);
-                            }
-
-                            $subscription_plan_output .= apply_filters( 'pms_subscription_plan_output_duration', $duration_output, $subscription_plan );
+                            $subscription_plan_output .= pms_get_output_subscription_plan_price( $subscription_plan );
 
                             // Description
                             if( !empty($subscription_plan->description) )
@@ -427,5 +411,57 @@
             $output = '<div class="pms-subscription-plans-header"><span class="pms-subscription-plan-name">' . apply_filters( 'pms_subscription_plans_header_plan_name', __( 'Subscription' , 'paid-member-subscriptions' ) ) . '</span><span class="pms-subscription-plan-expiration">' . apply_filters( 'pms_subscription_plans_header_plan_expiration', __( 'Expires', 'paid-member-subscriptions' ) ) . '</span></div>' . $output;
 
         return apply_filters( 'pms_output_subscription_plans', $output, $include, $exclude_id_group, $member, $pms_settings, $subscription_plans );
+
+    }
+
+
+    /*
+     * Returns the HTML output for the subscription plan price
+     *
+     * @param object $subscription_plan
+     *
+     * @return string
+     *
+     */
+    function pms_get_output_subscription_plan_price( $subscription_plan ) {
+
+        // Handle the subscription plan price
+        if( $subscription_plan->price == 0 )
+            $price_output = '<span class="pms-subscription-plan-price">' . __( 'Free', 'paid-member-subscriptions' ) . '</span>';
+        else {
+            $currency_symbol = pms_get_currency_symbol( pms_get_active_currency() );
+
+            $price_output = '<span class="pms-subscription-plan-price">' . $subscription_plan->price . '</span>' . ' ' . '<span class="pms-subscription-plan-currency">' . $currency_symbol . '</span>';
+        }
+
+        $price_output = apply_filters( 'pms_subscription_plan_output_price', '<span class="pms-divider"> - </span>' . $price_output, $subscription_plan );
+
+        // Handle the subscription plan duration
+        if( $subscription_plan->duration == 0 )
+            $duration_output = apply_filters( 'pms_subscription_plan_output_duration_unlimited', '', $subscription_plan );
+        else {
+            $duration = '';
+            switch ($subscription_plan->duration_unit) {
+                case 'day':
+                    $duration = sprintf( _n( '%s Day', '%s Days', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
+                    break;
+                case 'week':
+                    $duration = sprintf( _n( '%s Week', '%s Weeks', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
+                    break;
+                case 'month':
+                    $duration = sprintf( _n( '%s Month', '%s Months', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
+                    break;
+                case 'year':
+                    $duration = sprintf( _n( '%s Year', '%s Years', $subscription_plan->duration, 'paid-member-subscriptions' ), $subscription_plan->duration );
+                    break;
+            }
+
+            $duration_output = apply_filters('pms_subscription_plan_output_duration_limited', '<span class="pms-divider"> / </span>' . $duration, $subscription_plan);
+        }
+
+        $duration_output = apply_filters( 'pms_subscription_plan_output_duration', $duration_output, $subscription_plan );
+
+        // Return output
+        return $price_output . $duration_output;
 
     }

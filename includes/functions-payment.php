@@ -29,10 +29,13 @@
 
         $defaults = array(
             'order'         => 'ASC',
-            'orderby'       => '',
-            'search'        => '',
+            'orderby'       => 'id',
+            'number'        => '',
+            'offset'        => '',
             'type'          => '',
-            'profile_id'    => ''
+            'user_id'       => '',
+            'profile_id'    => '',
+            'search'        => ''
         );
 
         $args = wp_parse_args( $args, $defaults );
@@ -64,13 +67,28 @@
             $query_where    = $query_where . " AND " . " pms_payments.profile_id LIKE '{$profile_id}'";
         }
 
-        $query_order_by = '';
-        if ( !empty($args['orderby']) ) {
-            $query_order_by = "ORDER BY pms_payments." . $args['orderby'] . ' ';
+        // Filter by profile id
+        if( !empty( $args['user_id'] ) ) {
+            $user_id = $args['user_id'];
+            $query_where    = $query_where . " AND " . " pms_payments.user_id LIKE '{$user_id}'";
         }
 
+        $query_order_by = '';
+        if ( !empty($args['orderby']) )
+            $query_order_by = "ORDER BY pms_payments." . $args['orderby'] . ' ';
+
+        $query_order = $args['order'] . ' ';
+
+        $query_limit        = '';
+        if( $args['number'] )
+            $query_limit    = 'LIMIT ' . $args['number'] . ' ';
+
+        $query_offset       = '';
+        if( $args['offset'] )
+            $query_offset   = 'OFFSET ' . $args['offset'] . ' ';
+
         // Concatenate query string
-        $query_string .= $query_from . $query_inner_join . $query_where . $query_order_by;
+        $query_string .= $query_from . $query_inner_join . $query_where . $query_order_by . $query_order . $query_limit . $query_offset;
 
 
         // Return results
@@ -86,6 +104,30 @@
         }
 
         return $payments;
+
+    }
+
+
+    /*
+     * Returns the number of payments a user has made
+     *
+     * @param int $user_id
+     *
+     * @return int
+     *
+     */
+    function pms_get_member_payments_count( $user_id = 0 ) {
+
+        if( $user_id === 0 )
+            return 0;
+
+        global $wpdb;
+
+        $query_string = "SELECT COUNT( DISTINCT id ) FROM {$wpdb->prefix}pms_payments WHERE 1=%d AND user_id LIKE {$user_id}";
+
+        $count = $wpdb->get_var( $wpdb->prepare( $query_string, 1 ) );
+
+        return (int)$count;
 
     }
 

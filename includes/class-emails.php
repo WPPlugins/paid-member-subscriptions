@@ -44,7 +44,7 @@ Class PMS_Emails{
     function send_registration_email( $user_data ){
         $wppb_addonOptions = get_option('wppb_module_settings');
         if( !( defined( 'PROFILE_BUILDER' ) && PROFILE_BUILDER == 'Profile Builder Pro' && !empty( $wppb_addonOptions['wppb_emailCustomizer'] ) && $wppb_addonOptions['wppb_emailCustomizer'] == 'show' ) )
-            PMS_Emails::pms_mail( 'register', $user_data['user_id'], $user_data['subscriptions'] );
+            PMS_Emails::pms_mail( 'register', $user_data['user_id'], $user_data['subscriptions'][0] );
     }
 
     /**
@@ -53,7 +53,7 @@ Class PMS_Emails{
      * @param $user_id
      * @param $subscription_plan_id
      */
-    static function pms_mail( $action, $user_id, $subscription_plan_id, $start_date, $expiration_date ){
+    static function pms_mail( $action, $user_id, $subscription_plan_id, $start_date = '', $expiration_date = '' ){
 
         $user_info = get_userdata( $user_id );
 

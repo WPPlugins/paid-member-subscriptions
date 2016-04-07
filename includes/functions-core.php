@@ -825,6 +825,39 @@
 
 
     /*
+     * Get currency saved in the settings page
+     *
+     * @return string
+     *
+     */
+    function pms_get_active_currency() {
+
+        $settings = get_option( 'pms_settings' );
+
+        return ( !empty( $settings['payments']['currency'] ) ? $settings['payments']['currency'] : 'USD' );
+
+    }
+
+
+    /*
+     * Wrapper function for WordPress's default paginate links
+     *
+     */
+    function pms_paginate_links( $args = array() ) {
+
+        if( $args['total'] == 1 )
+            return '';
+
+        $output = '<p ' . ( !empty( $args['id'] ) ? 'id="' . esc_attr( $args['id'] ) . '"' : '' ) . ' class="pms-pagination">';
+            $output .= paginate_links( $args );
+        $output .= '</p>';
+
+        return $output;
+
+    }
+
+
+    /*
      * Checks if there is a need to add the http:// prefix to a link and adds it. Returns the correct link.
      *
      * @return string
