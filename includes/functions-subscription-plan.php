@@ -431,7 +431,7 @@
         else {
             $currency_symbol = pms_get_currency_symbol( pms_get_active_currency() );
 
-            $price_output = '<span class="pms-subscription-plan-price">' . $subscription_plan->price . '</span>' . ' ' . '<span class="pms-subscription-plan-currency">' . $currency_symbol . '</span>';
+            $price_output = pms_format_price( $subscription_plan->price, $currency_symbol, array( 'before_price' => '<span class="pms-subscription-plan-price">', 'after_price' => '</span>', 'before_currency' => '<span class="pms-subscription-plan-currency">', 'after_currency' => '</span>' ) );
         }
 
         $price_output = apply_filters( 'pms_subscription_plan_output_price', '<span class="pms-divider"> - </span>' . $price_output, $subscription_plan );

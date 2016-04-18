@@ -117,7 +117,7 @@
         $subscription_plan = pms_get_subscription_plan( trim( $_REQUEST['subscription_plan'] ) );
 
         // Output form
-        $output= '<form action="" method="POST" class="pms-form">';
+        $output = '<form id="pms-upgrade-subscription-form" action="" method="POST" class="pms-form">';
 
             // Do actions at the top of the form
             ob_start();
@@ -205,7 +205,7 @@
             $renew_expiration_date = date( 'j F, Y', $subscription_plan->get_expiration_date( true ) );
 
         // Output form
-        $output = '<form action="" method="POST" class="pms-form">';
+        $output = '<form id="pms-renew-subscription-form" action="" method="POST" class="pms-form">';
 
             // Do Actions at the top of the form
             ob_start();
@@ -270,7 +270,7 @@
             return $content;
 
         // Output form
-        $output = '<form action="" method="POST" class="pms-form">';
+        $output = '<form id="pms-cancel-subscription-form" action="" method="POST" class="pms-form">';
 
             // Get subscription plan
             $subscription_plan = pms_get_subscription_plan( trim( $_REQUEST['subscription_plan'] ) );
@@ -327,7 +327,7 @@
 
 
         // Output form
-        $output = '<form action="" method="POST" class="pms-form">';
+        $output = '<form id="pms-retry-payment-subscription-form" action="" method="POST" class="pms-form">';
 
         // Do Actions at the top of the form
         ob_start();

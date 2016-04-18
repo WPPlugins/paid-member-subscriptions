@@ -89,6 +89,17 @@
                     </div>
 
                     <div class="pms-form-field-wrapper">
+                        <label class="pms-form-field-label" for="payment-currency-position"><?php echo __( 'Currency Position', 'paid-member-subscriptions' ) ?></label>
+
+                        <select id="payment-currency-position" name="pms_settings[payments][currency_position]">
+                            <option value="before" <?php ( isset( $this->options['payments']['currency_position'] ) ? selected( $this->options['payments']['currency_position'], 'before', true ) : ''); ?>><?php echo __( 'Before', 'paid-member-subscriptions' ); ?></option>
+                            <option value="after" <?php ( isset( $this->options['payments']['currency_position'] ) ? selected( $this->options['payments']['currency_position'], 'after', true ) : ''); ?>><?php echo __( 'After', 'paid-member-subscriptions' ); ?></option>
+                        </select>
+
+                        <p class="description"><?php echo __( 'Select whether the currency symbol should appear before the price or after the price.', 'paid-member-subscriptions' ); ?></p>
+                    </div>
+
+                    <div class="pms-form-field-wrapper">
                         <label class="pms-form-field-label" for="payment-test-mode"><?php echo __( 'Test Mode', 'paid-member-subscriptions' ) ?></label>
 
                         <p class="description"><input type="checkbox" id="payment-test-mode" name="pms_settings[payments][test_mode]" value="1" <?php echo ( isset( $this->options['payments']['test_mode'] ) ? 'checked' : '' ); ?> /><?php echo __( 'By checking this option you will be able to use Paid Member Subscriptions with test accounts from your payment processors.', 'paid-member-subscriptions' ); ?></p>

@@ -951,6 +951,30 @@
     add_action( 'pms_update_check' , 'pms_move_previous_discount_codes_in_payments_table');
 
 
+    /*
+     * Returns a formatted string for the price and currency
+     *
+     * @param int $price
+     * @param string $currency
+     * @param array $args
+     *
+     * @return string
+     *
+     */
+    function pms_format_price( $price, $currency, $args ) {
+
+        $price    = ( !empty( $args['before_price'] ) && !empty( $args['after_price'] ) ? $args['before_price'] . $price . $args['after_price'] : $price );
+        $currency = ( !empty( $args['before_currency'] ) && !empty( $args['after_currency'] ) ? $args['before_currency'] . $currency . $args['after_currency'] : $currency );
+
+        $settings = get_option( 'pms_settings' );
+
+        $output = ( !isset( $settings['payments']['currency_position'] ) || ( isset( $settings['payments']['currency_position'] ) && $settings['payments']['currency_position'] == 'after' ) ? $price . $currency : $currency . $price );
+
+        return apply_filters( 'pms_format_price', $output, $price, $currency, $args );
+
+    }
+
+
 
     /*
      *
