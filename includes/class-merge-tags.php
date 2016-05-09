@@ -18,11 +18,11 @@ Class PMS_Merge_Tags{
      * @param $subscription_plan_id used for merge tags related to the subscription plan
      * @return mixed teh text with merge tags replaced
      */
-    static function pms_process_merge_tags( $text, $user_info, $subscription_plan_id, $start_date = '', $expiration_date = '', $status = '' ){
+    static function pms_process_merge_tags( $text, $user_info, $subscription_plan_id, $start_date = '', $expiration_date = '', $status = '', $data = array() ){
         $merge_tags = PMS_Merge_Tags::get_merge_tags();
         if( !empty( $merge_tags ) ){
             foreach( $merge_tags as $merge_tag ){
-                $text = str_replace( '{{'.$merge_tag.'}}', apply_filters( 'pms_merge_tag_'.$merge_tag, '', $user_info, $subscription_plan_id, $start_date, $expiration_date, $status ), $text );
+                $text = str_replace( '{{'.$merge_tag.'}}', apply_filters( 'pms_merge_tag_'.$merge_tag, '', $user_info, $subscription_plan_id, $start_date, $expiration_date, $status, $data ), $text );
             }
         }
         return $text;

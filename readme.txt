@@ -4,8 +4,8 @@ Donate link: http://www.cozmoslabs.com/wordpress-paid-member-subscriptions/
 Tags: membership, paid membership, membership plan, membership level, member, members, subscription plans, user payments, paying users, paid users, restrict content, restrict access, content protection, content restriction, recurring payments
 
 Requires at least: 3.1
-Tested up to: 4.5
-Stable tag: 1.1.9
+Tested up to: 4.5.2
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -136,6 +136,13 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+
+= 1.2.0 =
+* New: We now load the plugin translation from the current theme in the folder local_pms_lang if it exists otherwise normally from the plugin dir
+* New: Added "refunded" status for payments
+* Fixed: PHP warning that appeared in [pms-payment-history] shortcode
+* Fixed: Content restriction bug that permited access to the post's excerpt on archive pages
+
 = 1.1.9 =
 * New: Admin option to select whether the currency appears before or after the subscription's price
 * New: Added HTML "id" parameter to all forms outputted by the plugin

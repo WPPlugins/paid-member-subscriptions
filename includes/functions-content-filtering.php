@@ -32,6 +32,8 @@
 
         global $post, $user_ID, $pms_already_filtered;
 
+        $pms_already_filtered = false;
+
         /* show for administrators, this propagets to the global content restriction addon */
         if( current_user_can( 'manage_options' ) ){
             $pms_already_filtered = true;

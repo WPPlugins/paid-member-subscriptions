@@ -142,7 +142,8 @@
 
         return apply_filters( 'pms_payment_statuses', array(
             'pending'   => __( 'Pending', 'paid-member-subscriptions' ),
-            'completed' => __( 'Completed', 'paid-member-subscriptions' )
+            'completed' => __( 'Completed', 'paid-member-subscriptions' ),
+            'refunded'  => __( 'Refunded', 'paid-member-subscriptions' )
         ));
 
     }

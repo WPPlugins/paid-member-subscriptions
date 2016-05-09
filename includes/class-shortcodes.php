@@ -475,7 +475,7 @@ Class PMS_Shortcodes {
     public static function payment_history( $atts, $content = null ) {
 
         $args = shortcode_atts( array(
-            'number_per_page' => ''
+            'number_per_page' => 10
         ), $atts );
 
         $user_id = pms_get_current_user_id();
@@ -492,7 +492,6 @@ Class PMS_Shortcodes {
         ob_end_clean();
 
         return $output;
-
 
     }
 

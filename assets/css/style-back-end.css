@@ -257,7 +257,7 @@
     border-color: #c0392b;
 }
 
-.wp-list-table .pms-status-dot.canceled {
+.wp-list-table .pms-status-dot.canceled, .wp-list-table .pms-status-dot.refunded {
     border-color: #f39c12;
 }
 
