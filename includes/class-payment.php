@@ -233,6 +233,8 @@ Class PMS_Payment {
         if( $update_result !== false )
             $update_result = true;
 
+        do_action( 'pms_payment_updated', $update_result, $data, $this->id );
+
         return $update_result;
 
     }

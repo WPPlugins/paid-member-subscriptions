@@ -74,11 +74,16 @@ Class PMS_Emails{
         $email_subject = PMS_Merge_Tags::pms_process_merge_tags( $email_subject, $user_info, $subscription_plan_id, $start_date, $expiration_date, $action );
         $email_content = nl2br( PMS_Merge_Tags::pms_process_merge_tags( $email_content, $user_info, $subscription_plan_id, $start_date, $expiration_date, $action ) );
 
+        // Filter the subject and the content before sending the mail
+        $email_subject = apply_filters( 'pms_email_subject', $email_subject, $action, $user_info, $subscription_plan_id, $start_date, $expiration_date );
+        $email_content = apply_filters( 'pms_email_content', $email_content, $action, $user_info, $subscription_plan_id, $start_date, $expiration_date );
+
         //we add this filter to enable html encoding
         add_filter( 'wp_mail_content_type', create_function('', 'return "text/html"; ') );
 
         wp_mail( $user_info->user_email, $email_subject, $email_content );
     }
+
 
     /**
      * Function that returns the possible email actions

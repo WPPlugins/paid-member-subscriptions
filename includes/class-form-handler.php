@@ -668,7 +668,7 @@ Class PMS_Form_Handler {
 
                     $payment = pms_get_payment( $payment_id );
 
-                    $payment->update_status( 'completed' );
+                    $payment->update( array( 'status' => 'completed' ) );
 
                 }
 

@@ -30,24 +30,34 @@
      */
     function pms_filter_content( $content ) {
 
-        global $post, $user_ID, $pms_already_filtered;
+        global $post, $user_ID, $pms_show_content;
 
-        $pms_already_filtered = false;
+        /*
+         * Defining this variable:
+         *
+         * $pms_show_content can have 3 states: null, true and false
+         *
+         * - if the state is "null" the $content is showed, but it did not go through any actual filtering
+         * - if the state is "true" the $content is showed, but it did go through filters that explicitly said the $content should be shown
+         * - if the state is "false" the $content is not showed, it is replaced with a restriction message, thus it explicitly says that it was filtered and access is denied to it
+         *
+         */
+        $pms_show_content = null;
 
-        /* show for administrators, this propagets to the global content restriction addon */
-        if( current_user_can( 'manage_options' ) ){
-            $pms_already_filtered = true;
+        // Show for administrators
+        if( current_user_can( 'manage_options' ) )
             return $content;
-        }
+
 
         // Get subscription plans that have access to this post
-        $user_status = get_post_meta( $post->ID, 'pms-content-restrict-user-status', true );
+        $user_status             = get_post_meta( $post->ID, 'pms-content-restrict-user-status', true );
         $post_subscription_plans = get_post_meta( $post->ID, 'pms-content-restrict-subscription-plan' );
 
         if( empty( $user_status ) ){
+
             return $content;
-        }
-        else if( $user_status = 'loggedin' ){
+
+        } else if( $user_status = 'loggedin' ) {
             if( is_user_logged_in() ) {
                 if (!empty($post_subscription_plans)) {
 
@@ -59,25 +69,26 @@
                         if (!empty($user_subscription_plans)) {
                             foreach ($user_subscription_plans as $user_subscription_plan) {
                                 if ($post_subscription_plan == $user_subscription_plan['subscription_plan_id'] && ( $user_subscription_plan['status'] == 'active' || $user_subscription_plan['status'] == 'canceled' ) && time() <= strtotime( $user_subscription_plan['expiration_date'] ) ) {
-                                    $pms_already_filtered = true;
+                                    $pms_show_content = true;
                                     return $content;
                                 }
                             }
                         }
                     }
 
+                    $pms_show_content = false;
+
                     $message = pms_process_restriction_content_message('non_members', $user_ID);
-                    $pms_already_filtered = true;
                     return do_shortcode(apply_filters('pms_restriction_message_non_members', $message, $content, $post, $user_ID));
                 } else {
-                    $pms_already_filtered = true;
+
                     return $content;
                 }
-            }
-            else{
+            } else {
                 // If user is not logged in prompt the correct message
+                $pms_show_content = false;
+
                 $message = pms_process_restriction_content_message('logged_out', $user_ID);
-                $pms_already_filtered = true;
                 return do_shortcode(apply_filters('pms_restriction_message_logged_out', $message, $content, $post, $user_ID));
             }
         }
