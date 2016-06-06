@@ -8,6 +8,10 @@
     $payment_id = !empty( $_GET['payment_id'] ) ? trim($_GET['payment_id']) : 0;
     $payment = pms_get_payment( $payment_id );
 
+    // Display nothing if this is not a valid payment
+    if( !$payment->is_valid() )
+        return;
+
     $member = pms_get_member( $payment->user_id );
 
 ?>

@@ -176,7 +176,7 @@
 /**************************************************/
 /* Tables styling
 /**************************************************/
-.wp-list-table .column-status {
+.wp-list-table:not(.member-payments) .column-status {
     width: 10%;
 }
 
@@ -190,6 +190,11 @@
     padding-left:0;
     text-align: center;
 }
+
+.wp-list-table.member-payments .column-date {
+    width: auto;
+}
+
 .wp-list-table .pms-has-bubble {
     position: relative;
     cursor: pointer;
@@ -600,15 +605,15 @@ body.post-type-pms-subscription #delete-action {
 .wp-list-table.member-subscriptions td,
 .wp-list-table.member-subscriptions th {
     position: relative;
-    padding: 15px 25px;
+    padding: 10px 15px;
     line-height: 28px;
 }
 
 .wp-list-table.member-subscriptions td select,
 .wp-list-table.member-subscriptions td input {
     position: absolute;
-    top: 14px;
-    left: 18px;
+    top: 9px;
+    left: 8px;
     width: 90%;
     font-size: 13px;
     height: 28px;
@@ -619,7 +624,7 @@ body.post-type-pms-subscription #delete-action {
 }
 
 .wp-list-table.member-subscriptions td select {
-    left: 17px;
+    left: 7px;
 }
 
 .wp-list-table.member-subscriptions td .pms-field-error {
@@ -655,21 +660,36 @@ body.post-type-pms-subscription #delete-action {
     width: 12%;
 }
 
-.wp-list-table.member-subscriptions tfoot {
+.wp-list-table.member-subscriptions tfoot,
+.wp-list-table.member-payments tfoot {
     display: none;
 }
 
 .wp-list-table.member-subscriptions td .spinner {
     position: absolute;
     z-index: 100;
-    right: 0;
-    top: 15px;
+    right: 8px;
+    top: 10px;
     visibility: visible;
     opacity: 0;
 }
 
+
+.wp-list-table.member-payments td,
+.wp-list-table.member-payments th {
+    position: relative;
+    padding: 10px 15px;
+    line-height: 28px;
+}
+
+
 #pms-form-add-new-member .row-actions {
     float: right;
+}
+
+#pms-form-add-new-member .row-actions,
+#pms-form-edit-member .row-actions {
+    left: 0;
 }
 
 #pms-form-add-new-member .tablenav,
@@ -682,6 +702,11 @@ body.post-type-pms-subscription #delete-action {
     position: relative;
     top: -3px;
     float: none;
+}
+
+#pms-form-add-new-member .tablenav.top,
+#pms-form-edit-member .tablenav.top {
+    height: 0;
 }
 
 #pms-form-add-new-member .tablenav .actions,

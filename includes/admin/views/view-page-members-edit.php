@@ -23,13 +23,21 @@
 
         </div>
 
-
+        <h3><?php _e( 'Subscriptions', 'paid-member-subscriptions' ); ?></h3>
         <?php
-            $members_list_table = new PMS_Member_Subscription_List_Table( $member->user_id );
-            $members_list_table->prepare_items();
-            $members_list_table->display();
+            $member_subscriptions_table = new PMS_Member_Subscription_List_Table( $member->user_id );
+            $member_subscriptions_table->prepare_items();
+            $member_subscriptions_table->display();
         ?>
 
+        <br />
+
+        <h3><?php _e( 'Recent Payments', 'paid-member-subscriptions' ); ?></h3>
+        <?php
+            $member_payments_table = new PMS_Member_Payments_List_Table();
+            $member_payments_table->prepare_items();
+            $member_payments_table->display();
+        ?>
 
         <?php do_action( 'pms_member_edit_form_field' ); ?>
 

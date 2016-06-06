@@ -41,7 +41,7 @@
             'search'               => ''
         );
 
-        $args = wp_parse_args( $args, $defaults );
+        $args = apply_filters( 'pms_get_members_args', wp_parse_args( $args, $defaults ), $args, $defaults );
 
         // Start query string
         $query_string       = "SELECT DISTINCT users.ID ";
@@ -89,7 +89,7 @@
             }
         }
 
-        return $members;
+        return apply_filters( 'pms_get_members', $members, $args );
 
     }
 

@@ -48,7 +48,7 @@
             'limit'   => ''
         );
 
-        $args = wp_parse_args( $args, $defaults );
+        $args = apply_filters( 'pms_get_users_non_members_args', wp_parse_args( $args, $defaults ), $args, $defaults );
 
         // Start query string
         $query_string = "SELECT ID ";
@@ -80,7 +80,7 @@
             }
         }
 
-        return $users;
+        return apply_filters( 'pms_get_users_non_members', $users, $args );
 
     }
 

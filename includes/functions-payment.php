@@ -38,7 +38,7 @@
             'search'        => ''
         );
 
-        $args = wp_parse_args( $args, $defaults );
+        $args = apply_filters( 'pms_get_payments_args', wp_parse_args( $args, $defaults ), $args, $defaults );
 
         // Start query string
         $query_string       = "SELECT pms_payments.id ";
@@ -52,7 +52,7 @@
         // Add search query
         if( !empty($args['search']) ) {
             $search_term = $args['search'];
-            $query_where    = $query_where . " AND " . "  pms_payments.transaction_ID LIKE '%s' OR users.user_nicename LIKE '%%%s%%' OR posts.post_title LIKE '%%%s%%'  ". " ";
+            $query_where    = $query_where . " AND " . "  pms_payments.transaction_id LIKE '%s' OR users.user_nicename LIKE '%%%s%%' OR posts.post_title LIKE '%%%s%%'  ". " ";
         }
 
         // Filter by type
@@ -103,7 +103,7 @@
             $payments[] = pms_get_payment( $id[0] );
         }
 
-        return $payments;
+        return apply_filters( 'pms_get_payments', $payments, $args );
 
     }
 

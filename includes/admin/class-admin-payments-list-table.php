@@ -134,7 +134,6 @@ Class PMS_Payments_List_Table extends WP_List_Table {
         if ( !empty($_REQUEST['s']) ) {
             $args = array(
                 'order'                => 'ASC',
-                'orderby'              => '',
                 'search'               => $_REQUEST['s']
             );
         }

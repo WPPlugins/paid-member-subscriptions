@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.5.2
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -139,6 +139,12 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.2.2 =
+* New: Added a Recent Payments table in the edit screen of the member for a quick view of the member's latest payments
+* New: Added new developer hooks in the pms_get_payments(), pms_get_members() and pms_get_users_non_members() functions
+* Fixed: WordPress database warning when using the search form the Payments admin screen
+* Misc: Minor admin CSS improvements
+
 = 1.2.1 =
 * New: Added the "pms_payment_updated" developer hook after a payment was updated.
 * New: Added the "pms_email_subject" and "pms_email_content" developer hooks to filter the subject and content of an e-mail before sending it.
