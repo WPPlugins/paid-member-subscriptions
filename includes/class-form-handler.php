@@ -979,7 +979,7 @@ Class PMS_Form_Handler {
 
 
         // If the user clicked the email confirmation link, make the verifications and change password
-        if ( isset($_GET['loginName']) && isset($_GET['key']) ) {
+        if ( !empty($_GET['loginName']) && !empty($_GET['key']) ) {
 
             //Check new password form nonce;
             if( !isset( $_POST['pmstkn'] ) || ( !wp_verify_nonce( $_POST['pmstkn'], 'pms_new_password_form_nonce') ) )

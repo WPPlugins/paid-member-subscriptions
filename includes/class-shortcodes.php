@@ -369,7 +369,7 @@ Class PMS_Shortcodes {
 
         } else {
 
-            if ( isset($_GET['loginName']) && isset($_GET['key']) ) {
+            if ( !empty($_GET['loginName']) && !empty($_GET['key']) ) {
                 // The user clicked the email confirmation link
                 if ( !empty($_POST['pms_new_password']) && !empty($_POST['pms_repeat_password']) && ( count( pms_errors()->get_error_codes() ) == 0 )) {
 
