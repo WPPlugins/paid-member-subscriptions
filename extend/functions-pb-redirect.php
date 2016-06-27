@@ -96,7 +96,11 @@
             // save in transient
             set_transient('pms_pb_pp_redirect_back_' . $payment_data_id, $link, DAY_IN_SECONDS );
 
-            $redirect_link = '<p class="redirect_message">' . sprintf( __( 'You will soon be redirected to complete the payment. %1$s', 'paid-member-subscriptions' ), '<meta http-equiv="Refresh" content="5;url=' . wp_nonce_url( add_query_arg( array( 'pms_payment_id' => $payment_data_id ), pms_get_current_page_url() ), 'pms_payment_redirect_link', 'pmstkn' ) .  '" />' ) . '</p>';
+            $redirect_link = sprintf(
+                '<p class="redirect_message">%1$s <meta http-equiv="Refresh" content="5;url=%2$s" /></p>',
+                __( 'You will soon be redirected to complete the payment.', 'paid-member-subscriptions' ),
+                wp_nonce_url( add_query_arg( array( 'pms_payment_id' => $payment_data_id ), pms_get_current_page_url() ), 'pms_payment_redirect_link', 'pmstkn' )
+            );
 
             return $redirect_link;
         }

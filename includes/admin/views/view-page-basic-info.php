@@ -115,5 +115,5 @@
         <p><a href="admin.php?page=pms-addons-page" class="button-primary"><?php _e( 'Browse all Add-ons', 'paid-member-subscriptions' ); ?></a></p>
     </div>
     <hr/>
-    <p><?php printf( __( '<i>Paid Member Subscriptions comes with an %1$s extensive documentation%2$s to assist you.</i>', 'paid-member-subscriptions' ),'<a href=" http://www.cozmoslabs.com/docs/paid-member-subscriptions/">','</a>' ); ?></p>
+    <p><i><?php printf( __( 'Paid Member Subscriptions comes with an <a href="%s">extensive documentation</a> to assist you.', 'paid-member-subscriptions' ),'http://www.cozmoslabs.com/docs/paid-member-subscriptions/' ); ?></i></p>
 </div>
