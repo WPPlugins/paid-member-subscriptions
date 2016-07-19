@@ -38,6 +38,53 @@
     box-shadow: none;
 }
 
+
+/**************************************************/
+/* WP Dashboard Payments Summary meta-box
+/**************************************************/
+#pms-payments-summary h4 {
+    padding-bottom: 5px;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+#pms-payments-summary .pms-month-income {
+    float: left;
+    width: 48%;
+    margin-bottom: 15px;
+}
+
+#pms-payments-summary .pms-today-income {
+    float: right;
+    width: 48%;
+    margin-bottom: 15px;
+}
+
+#pms-payments-summary p > span {
+    display: inline-block;
+    min-width: 75px;
+}
+
+#pms-payments-summary .pms-recent-payment {
+    padding: 0 0 5px 0;
+    margin-bottom: 5px;
+    border-bottom: 1px solid #e8e8e8;
+    clear: both;
+}
+
+#pms-payments-summary .pms-recent-payments-amount {
+    float: right;
+    display: inline-block;
+    padding: 2px 5px;
+    background: #e7e7e7;
+    border-radius: 3px;
+}
+
+#pms-payments-summary .pms-recent-payments > a:last-of-type {
+    display: inline-block;
+    margin-top: 5px;
+}
+
+
 /**************************************************/
 /* Basic Information Page
 /**************************************************/

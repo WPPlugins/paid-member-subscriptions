@@ -3,7 +3,7 @@
  * Plugin Name: Paid Member Subscriptions
  * Plugin URI: http://www.cozmoslabs.com/
  * Description: Accept payments, create subscription plans and restrict content on your membership website.
- * Version: 1.2.4
+ * Version: 1.2.5
  * Author: Cozmoslabs, Mihai Iova, Madalin Ungureanu, Adrian Spiac, Cristian Antohe
  * Author URI: http://www.cozmoslabs.com/
  * Text Domain: paid-member-subscriptions
@@ -183,7 +183,8 @@ Class Paid_Member_Subscriptions {
      *
      */
     public function define_constants() {
-        define( 'PMS_VERSION', '1.2.4' );
+
+        define( 'PMS_VERSION', '1.2.5' );
         define( 'PMS_PLUGIN_DIR_PATH', plugin_dir_path( __FILE__ ) );
         define( 'PMS_PLUGIN_DIR_URL', plugin_dir_url( __FILE__ ) );
         define( 'PMS_PLUGIN_BASENAME', plugin_basename( __FILE__ ) );
@@ -255,6 +256,7 @@ Class Paid_Member_Subscriptions {
         update_option( 'pms_settings', $settings );
 
     }
+
 
     /*
      * Function to include the files needed
@@ -388,6 +390,10 @@ Class Paid_Member_Subscriptions {
         /*
          * Payments
          */
+
+        // Recent payments WP Dashboard meta-box
+        if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/admin/meta-boxes/class-meta-box-admin-dashboard-payments.php' ) )
+            include_once PMS_PLUGIN_DIR_PATH . 'includes/admin/meta-boxes/class-meta-box-admin-dashboard-payments.php';
 
         // Payment object class
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'includes/class-payment.php' ) )
@@ -614,17 +620,19 @@ Class Paid_Member_Subscriptions {
 
     }
 
+
     /**
      * Show row meta on the plugin screen. (Used to add links like Documentation, Support etc.)
      *
      * @param	mixed $links Plugin Row Meta
      * @param	mixed $file  Plugin Base file
      * @return	array
+     *
      */
     public static function plugin_row_meta( $links, $file ) {
         if ( $file == PMS_PLUGIN_BASENAME ) {
             $row_meta = array(
-                'documentation'    => '<a href="' . esc_url( apply_filters( 'pms_docs_url', 'http://www.cozmoslabs.com/docs/paid-member-subscriptions/' ) ) . '" title="' . esc_attr( __( 'View Documentation', 'woocommerce' ) ) . '">' . __( 'Documentation', 'paid-member-subscriptions' ) . '</a>',
+                'documentation'    => '<a href="' . esc_url( apply_filters( 'pms_docs_url', 'http://www.cozmoslabs.com/docs/paid-member-subscriptions/' ) ) . '" title="' . esc_attr( __( 'View Documentation', 'paid-member-subscriptions' ) ) . '">' . __( 'Documentation', 'paid-member-subscriptions' ) . '</a>',
             );
 
             return array_merge( $links, $row_meta );

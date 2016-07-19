@@ -5,7 +5,7 @@ Tags: membership, paid membership, membership plan, membership level, member, me
 
 Requires at least: 3.1
 Tested up to: 4.5.3
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -35,7 +35,7 @@ You can use one of the following shortcodes:
 
 Please browse our [plugin description page](http://www.cozmoslabs.com/wordpress-paid-member-subscriptions/?utm_source=wp.org&utm_medium=pms-description-page&utm_campaign=PMSFree) for more information regarding shortcode parameters and plugin modules.
 
-[youtube https://www.youtube.com/watch?v=6AEIvvCOZHM&start=0&autoplay=1]
+https://www.youtube.com/watch?v=6AEIvvCOZHM&start=0&autoplay=1
 
 = Membership Modules: =
 
@@ -139,6 +139,11 @@ For more information please check out [Paid Member Subscriptions documentation](
 
 
 == Changelog ==
+= 1.2.5 =
+* New: Added a WP Dashboard payments summary box, with a brief income report for the current month, current day and also a list of the latest completed payments
+* Misc: Small refactoring to the redirect to success page from Profile Builder forms
+* Misc: Small code clean-up and new comments added to certain class properties and methods
+
 = 1.2.4 =
 * Misc: Code clean-up and small refactoring
 
