@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 // WP_List_Table is not loaded automatically in the plugins section
 if( ! class_exists( 'WP_List_Table' ) ) {
     require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
@@ -51,7 +54,7 @@ Class PMS_Member_Payments_List_Table extends WP_List_Table {
             'actions'           => __( 'Actions', 'paid-member-subscriptions' )
         );
 
-        return $columns;
+        return apply_filters( 'pms_member_payments_list_table_columns', $columns );
 
     }
 
@@ -94,8 +97,11 @@ Class PMS_Member_Payments_List_Table extends WP_List_Table {
 
         $data = array();
 
+        if( !isset( $_REQUEST['member_id'] ) )
+            return $data;
+
         $args = array(
-            'user_id' => (int)trim($_REQUEST['member_id']),
+            'user_id' => (int)sanitize_text_field( $_REQUEST['member_id'] ),
             'number'   => 10
         );
 
@@ -104,14 +110,16 @@ Class PMS_Member_Payments_List_Table extends WP_List_Table {
         foreach( $payments as $payment ) {
 
             $subscription_plan = pms_get_subscription_plan( $payment->subscription_id );
+            $payment_currency = !empty( $payment->currency ) ? $payment->currency : pms_get_active_currency();
 
-            $data[] = array(
+            $data[] = apply_filters( 'pms_member_payments_list_table_entry_data', array(
                 'subscription_plan' => $subscription_plan->name,
-                'amount'            => pms_get_currency_symbol( pms_get_active_currency() ) . $payment->amount,
-                'date'              => $payment->date,
+                'amount'            => pms_format_price( $payment->amount, $payment_currency ),
+                'date'              => apply_filters('pms_match_date_format_to_wp_settings', ucfirst( date_i18n( 'F d, Y H:i:s', strtotime( $payment->date ) + ( get_option( 'gmt_offset' ) * HOUR_IN_SECONDS ) ) ), true, $payment->date ),
                 'status'            => ucfirst( $payment->status ),
                 'actions'           => $payment->id
-            );
+            ), $payment );
+            
         }
 
         return $data;
@@ -166,7 +174,9 @@ Class PMS_Member_Payments_List_Table extends WP_List_Table {
      */
     public function column_actions( $item ) {
 
-        return '<a href="' . add_query_arg( array( 'page' => 'pms-payments-page', 'pms-action' => 'edit_payment', 'payment_id' => $item['actions'] ), admin_url( 'admin.php' ) ) . '">' . __( 'View Details', 'paid-member-subscriptions' ) . '</a>';
+        $actions = '<a class="button-secondary" href="' . esc_url( add_query_arg( array( 'page' => 'pms-payments-page', 'pms-action' => 'edit_payment', 'payment_id' => $item['actions'] ), admin_url( 'admin.php' ) ) ) . '">' . __( 'View Details', 'paid-member-subscriptions' ) . '</a>';
+
+        return apply_filters( 'pms_member_payments_list_table_actions', $actions, $item );
 
     }
 
@@ -177,7 +187,7 @@ Class PMS_Member_Payments_List_Table extends WP_List_Table {
      */
     public function no_items() {
 
-        echo __( 'No payments found', 'paid-member-subscriptions' );
+        echo esc_html__( 'No payments found', 'paid-member-subscriptions' );
 
     }
 

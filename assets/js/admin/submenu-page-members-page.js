@@ -4,7 +4,20 @@
  */
 jQuery( function($) {
 
-    /*
+    /**
+     * Expand or collapse the payments metabox on the edit member subscription page
+     */
+    $( document )
+        .off( 'click.pmsMemberSubscriptionPayments', '#pms-member-subscription-payments > .hndle, #pms-member-subscription-payments > .handlediv' )
+        .on( 'click.pmsMemberSubscriptionPayments', '#pms-member-subscription-payments > .hndle, #pms-member-subscription-payments > .handlediv', function() {
+            var $postbox = $( this ).closest( '.postbox' );
+            var expanded = $postbox.hasClass( 'closed' );
+
+            $postbox.toggleClass( 'closed', ! expanded );
+            $postbox.find( '> .handlediv' ).attr( 'aria-expanded', expanded ? 'true' : 'false' );
+        } );
+
+    /**
      * Adds a spinner after the element
      */
     $.fn.pms_addSpinner = function( animation_speed ) {
@@ -12,18 +25,18 @@ jQuery( function($) {
         if( typeof animation_speed == 'undefined' )
             animation_speed = 100;
 
-        $this = $(this);
+        var $this = $(this);
 
         if( $this.siblings('.spinner').length == 0 )
             $this.after('<div class="spinner"></div>');
 
-        $spinner = $this.siblings('.spinner');
+        var $spinner = $this.siblings('.spinner');
         $spinner.css('visibility', 'visible').animate({opacity: 1}, animation_speed );
 
     };
 
 
-    /*
+    /**
      * Removes the spinners next to the element
      */
     $.fn.pms_removeSpinner = function( animation_speed ) {
@@ -31,9 +44,11 @@ jQuery( function($) {
         if( typeof animation_speed == 'undefined' )
             animation_speed = 100;
 
+        var $this = $(this);
+
         if( $this.siblings('.spinner').length > 0 ) {
 
-            $spinner = $this.siblings('.spinner');
+            var $spinner = $this.siblings('.spinner');
             $spinner.animate({opacity: 0}, animation_speed );
 
             setTimeout( function() {
@@ -45,22 +60,34 @@ jQuery( function($) {
     };
 
 
+    if( $.fn.chosen != undefined ) {
+
+        $('.pms-chosen').chosen({ search_contains: true });
+
+    }
+
+
     /*
      * Function that checks to see if any field from a row is empty
      *
      */
-    function checkEmptyRow( $row ) {
+    function checkEmptyRow( $field_wrapper ) {
 
         is_field_empty = false;
 
-        $row.find('.pms-subscription-field').each( function() {
+        $field_wrapper.find('.pms-subscription-field').each( function() {
 
             $field = $(this);
 
-            if( $field.hasClass('pms-can-be-empty') )
+            if( typeof $field.attr('required') == 'undefined' )
                 return true;
 
-            if( $field.val().trim() == '' ) {
+            var field_value = $field.val().trim();
+
+            if( $field.is('select') && field_value == 0 )
+                field_value = '';
+
+            if( field_value == '' ) {
                 $field.addClass('pms-field-error');
                 is_field_empty = true;
             } else {
@@ -73,8 +100,13 @@ jQuery( function($) {
 
     }
 
+
     var validation_errors = [];
 
+    /**
+     * Displays any errors as an admin notice under the page's title
+     *
+     */
     function displayErrors() {
 
         if( validation_errors.length == 0 )
@@ -85,37 +117,70 @@ jQuery( function($) {
             errors_output += '<p>' + validation_errors[i] + '</p>';
         }
 
-        if( $('.wrap h2').first().siblings('.pms-admin-notice').length > 0 ) {
+        var $page_title = $('.wrap h1, .wrap h2').first();
 
-            $('.wrap h2').first().siblings('.pms-admin-notice').html( errors_output );
+        if( $page_title.siblings('.pms-admin-notice.error').length > 0 ) {
+
+            $page_title.siblings('.pms-admin-notice.error').html( errors_output );
 
         } else {
-            $('.wrap h2').first().after( '<div class="error pms-admin-notice">' + errors_output + '</div>' )
+            $page_title.after( '<div class="error pms-admin-notice pms-notice">' + errors_output + '</div>' )
         }
 
     }
 
 
-    /*
+    /**
      * Initialize datepicker
+     *
      */
+    var pmsFilterDateRangeEnds = {
+        'pms-datepicker-start-date-beginning'     : 'pms-datepicker-start-date-end',
+        'pms-datepicker-expiration-date-beginning': 'pms-datepicker-expiration-date-end'
+    };
+
+    var pmsFilterDateNextFocus = {
+        'pms-datepicker-start-date-end': '#pms-filter-expiration-date'
+    };
+
     $(document).on( 'focus', '.datepicker', function() {
-        $(this).datepicker({ dateFormat: 'yy-mm-dd'});
+        var $input = $(this);
+
+        if ( $input.hasClass( 'hasDatepicker' ) ) {
+            return;
+        }
+
+        var options = { dateFormat: 'yy-mm-dd' };
+        var endInputId = pmsFilterDateRangeEnds[ $input.attr( 'id' ) ];
+        var nextFocus = pmsFilterDateNextFocus[ $input.attr( 'id' ) ];
+
+        if ( endInputId || nextFocus ) {
+            options.onSelect = function() {
+                setTimeout( function() {
+                    if ( endInputId ) {
+                        $( '#' + endInputId ).focus();
+                    } else if ( nextFocus ) {
+                        $( nextFocus ).focus();
+                    }
+                }, 0 );
+            };
+        }
+
+        $input.datepicker( options );
     });
 
 
-
-    /*
+    /**
      * Populate the expiration date field when changing the subscription plan field
      * with the expiration date calculated from the duration of the subscription plan selected
      */
-    $(document).on( 'change', '.wp-list-table .subscription_plan select', function() {
+    $(document).on( 'change', '#pms-form-add-member-subscription select[name=subscription_plan_id]', function() {
 
         $subscriptionPlanSelect = $(this);
-        $expirationDateInput = $subscriptionPlanSelect.parents('td').siblings('.expiration_date').find('.datepicker');
+        $expirationDateInput    = $subscriptionPlanSelect.closest('.pms-meta-box-field-wrapper').siblings('.pms-meta-box-field-wrapper').find('input[name=expiration_date]');
 
         // Exit if no subscription plan was selected
-        if( $subscriptionPlanSelect.val() == '' )
+        if( $subscriptionPlanSelect.val() == 0 )
             return false;
 
         // De-focus the subscription plan select
@@ -131,7 +196,7 @@ jQuery( function($) {
         $expirationDateInput.attr( 'disabled', true );
 
         // Get the expiration date and set it the expiration date field
-        $.post( ajaxurl, { action: 'populate_expiration_date', subscription_plan_id: $subscriptionPlanSelect.val() }, function( response ) {
+        $.post( ajaxurl, { action: 'populate_expiration_date', subscription_plan_id: $subscriptionPlanSelect.val(), nonce: pms_members_ajax.nonce }, function( response ) {
 
             // Populate expiration date field
             $expirationDateInput.val( response );
@@ -144,8 +209,29 @@ jQuery( function($) {
 
     });
 
+    $('#pms-form-add-member-subscription select[name=subscription_plan_id]').trigger('change')
 
-    /*
+
+    /**
+     * Shows / hides the payment gateway's extra fields when changing the payment gateway
+     *
+     */
+    $(document).on( 'change', 'input[name=payment_gateway]', function() {
+
+        /**
+         * Display fields from Stripe gateway for Stripe Payment Intents
+         */
+        var value = $(this).val()
+
+        $('#pms-meta-box-fields-wrapper-payment-gateways > div').hide();
+        $('#pms-meta-box-fields-wrapper-payment-gateways > div[data-payment-gateway="' + value + '"]').show();
+
+    });
+
+    $('input[name=payment_gateway]').trigger('change');
+
+
+    /**
      * Selecting the username
      *
      */
@@ -160,16 +246,38 @@ jQuery( function($) {
 
         $('#pms-member-user-id').val( user_id );
 
-        $tableBody = $('.wp-list-table.member-subscriptions').find('tbody');
+    });
 
-        if( $tableBody.find('tr.no-items').length > 0 ) {
-            $('#pms-member-add-new-subscription').trigger('click');
-        }
+    /**
+     * Fired when an username is entered manually by the admin
+     */
+    $(document).on( 'change', '#pms-member-username-input', function() {
+
+        $( '.pms-member-details-error' ).remove()
+
+        if( $(this).val().trim() == '' )
+            return
+
+        $( '#pms-member-username-input' ).pms_addSpinner()
+
+        $.post( ajaxurl, { action: 'check_username', username: $(this).val(), nonce: pms_members_ajax.nonce }, function( response ) {
+
+            if( response != 0 ) {
+
+                $('#pms-member-user-id').val( response )
+                $('#pms-member-username-input').pms_removeSpinner()
+
+            } else {
+                $('#pms-member-username-input').after('<span class="pms-member-details-error">Invalid username</span>')
+                $('#pms-member-username-input').pms_removeSpinner()
+            }
+
+        });
 
     });
 
 
-    /*
+    /**
      * Validate empty fields
      *
      */
@@ -194,152 +302,6 @@ jQuery( function($) {
 
 
     /*
-     * Add index on add new member form
-     *
-     */
-    $(document).ready( function() {
-
-        $('.wp-list-table.member-subscriptions').find('tr.pms-add-new').first().find('.pms-subscription-field').each( function() {
-            name = $(this).attr('name').replace('pms-member-subscriptions[]', 'pms-member-subscriptions[0]');
-            $(this).attr('name', name );
-        });
-
-    });
-
-
-    /*
-     * Show the inputs when user clicks on the edit subscription button
-     *
-     */
-    $(document).on( 'click', '.pms-edit-subscription-details', function(e) {
-        e.preventDefault();
-
-        $button = $(this);
-        $button.blur();
-
-        if( $button.hasClass('button-primary') )
-            return false;
-
-
-        $row = $button.parents('tr');
-        $tableBody = $button.parents('tbody');
-
-        if( $tableBody.find('tr.edit-active').length > 0 ) {
-            $activeRow = $tableBody.find('tr.edit-active');
-
-            $activeRow.removeClass('edit-active');
-            $activeRow.find('.button-primary').text('Edit').removeClass('button-primary');
-
-        }
-
-        $button.addClass('button-primary').text('Save');
-
-        $tableBody.find('tr').removeClass('edit-active').addClass('edit-inactive');
-
-        $row.removeClass('edit-inactive').addClass('edit-active');
-
-    });
-
-
-    /*
-     * Save member subscription details when clicking the save button on
-     *
-     */
-    $(document).on( 'click', '.pms-edit-subscription-details.button-primary', function(e) {
-        e.preventDefault();
-
-        $button = $(this);
-        $button.blur();
-
-        $row = $button.parents('tr');
-
-        // Exit if the row has field errors
-        if( $row.hasClass('pms-field-error') )
-            return;
-
-        // Add spinner
-        $row.find('td').last().children().last().pms_addSpinner( 100 );
-
-        // Disable the fields
-        $row.find('.pms-subscription-field').attr( 'disabled', true );
-
-        // Get needed data to update/add subscription
-        var user_id = $('#pms-member-user-id').val().trim();
-        var subscription_plan_id = $row.find('.subscription_plan select').val().trim();
-        var start_date = $row.find('.start_date input').val().trim();
-        var expiration_date = $row.find('.expiration_date input').val().trim();
-        var status = $row.find('.status select').val().trim();
-
-        // Set data
-        var data = {
-            action: 'member_add_update_subscription',
-            user_id: user_id,
-            subscription_plan_id: subscription_plan_id,
-            start_date: start_date,
-            expiration_date: expiration_date,
-            status: status
-        };
-
-        // Add the id of the subscription plan in the delete button url
-        $deleteButton = $row.find('.trash a');
-        $deleteButton.attr( 'href', $deleteButton.attr( 'href' ).replace( 'subscription_plan_id', 'subscription_plan_id=' + subscription_plan_id ) );
-
-
-        // Update/add subscription plan
-        $.post( ajaxurl, data, function( response ) {
-
-            // Remove empty value options
-            $row.find('.subscription_plan select option').each( function() {
-                if( $(this).val().trim() == '' )
-                    $(this).remove();
-            });
-
-            // Remove spinner
-            $row.find('td').last().children().last().pms_removeSpinner( 100 );
-
-            // Enable the fields
-            $row.find('.pms-subscription-field').attr( 'disabled', false );
-
-            $row.removeClass('pms-add-new');
-            $button.siblings('.pms-edit-subscription-details-cancel').trigger('click');
-        });
-
-    });
-
-
-    /*
-     * Cancel editing and return to the values that were before
-     *
-     */
-    $(document).on( 'click', '.pms-edit-subscription-details-cancel', function(e) {
-        e.preventDefault();
-
-        $button = $(this);
-
-        $button.blur();
-        $button.siblings('.button-primary').text('Edit').removeClass('button-primary');
-
-        $row = $button.parents('tr');
-        $tableBody = $button.parents('tbody');
-
-
-        if( $row.hasClass('pms-add-new') ) {
-            $row.remove();
-
-            // Show the "Add New Subscription" button if rows count are less than the number of subscription plan groups
-            if( $tableBody.find('tr').length < $('#pms-subscription-groups-count').val() )
-                $('#pms-member-add-new-subscription').show();
-        }
-
-        $row.removeClass('edit-active');
-
-        if( $tableBody.find('tr.edit-active').length == 0 )
-            $tableBody.find('tr').removeClass('edit-inactive');
-
-    });
-
-
-    /*
      * Validate form before submitting
      *
      */
@@ -349,21 +311,21 @@ jQuery( function($) {
         validation_errors = [];
 
         // Check to see if the user id exists
-        if( $('#pms-member-user-id').val().trim() == 0 ) {
+        if( $('#pms-member-user-id').length > 0 && $('#pms-member-user-id').val().trim() == 0 ) {
             errors = true;
             validation_errors.push( 'Please select a user.' );
         }
 
         // If no subscription plan is to be found return
-        if( $('.wp-list-table.member-subscriptions tbody td.subscription_plan').length == 0 ) {
+        if( $('#pms-member-subscription-details select[name=subscription_plan_id]').val() == 0 ) {
             errors = true;
-            validation_errors.push( 'Please add at least one Subscription Plan.' );
+            validation_errors.push( 'Please select a subscription plan.' );
         }
 
 
         // Check to see if any fields are left empty and return if so
         is_empty = false;
-        $('.wp-list-table.member-subscriptions tbody tr').each( function() {
+        $('#pms-member-subscription-details .pms-meta-box-field-wrapper').each( function() {
             if( checkEmptyRow( $(this) ) == true )
                 is_empty = true;
         });
@@ -371,30 +333,6 @@ jQuery( function($) {
         if( is_empty ) {
             errors = true;
             validation_errors.push( 'Please fill all the required fields.' );
-        }
-
-        // Check to see if subscription plans repeat somewhere
-        var subscription_group_repeated = false;
-
-        $subscriptionPlanSelects = $('.wp-list-table.member-subscriptions .subscription_plan select');
-
-        $subscriptionPlanSelects.each( function() {
-
-            $select = $(this);
-            found = 0;
-
-            $subscriptionPlanSelects.each( function() {
-                if( $select.find('option:selected').attr('data-group') == $(this).find('option:selected').attr('data-group') )
-                    found += 1;
-            });
-
-            if( found > 1 )
-                subscription_group_repeated = true;
-        });
-
-        if( subscription_group_repeated ) {
-            errors = true;
-            validation_errors.push( 'A member can be subscribed to only one subscription plan from a group.' );
         }
 
 
@@ -406,23 +344,270 @@ jQuery( function($) {
     });
 
 
-    /*
-     * Member Subscriptions table - change text in the spans displaying information with
-     * the values of the inputs/select from each table cell
+    /**
+     * When adding a new member subscription populate the member subscription data
+     * when an admin selects the subscription plan.
      *
      */
-    $('body').on( 'change', '.edit-active select, .edit-active input', function() {
-        $input = $(this);
+    $(document).on( 'change', '#pms-form-add-edit-member-subscription select[name=subscription_plan_id]', function() {
 
-        if( $input.is('select') )
-            $input.siblings('span').text( $input.find('option:selected').text() );
+        if( $('input[name=action]').val() != 'add_subscription' )
+            return false;
 
-        if( $input.is('input') )
-            $input.siblings('span').text( $input.val() );
+        if( $(this).val() == 0 )
+            return false;
 
-        if( $input.is('select') && $input.siblings('input[type=hidden]').length > 0 )
-            $input.siblings('input[type=hidden]').val( $input.find('option:selected').text() );
+        // Cache form elements
+        $this        = $(this);
+        $form        = $this.closest( 'form' );
+        $form_fields = $form.find( 'input, select, textarea' );
+        $spinner     = $this.siblings( '.spinner' );
 
+        // Disable all fields
+        $form_fields.attr( 'disabled', true );
+        $spinner.css( 'visibility', 'visible' );
+
+
+        $.post( ajaxurl, { action: 'populate_member_subscription_fields', subscription_plan_id: $this.val(), nonce: pms_members_ajax.nonce }, function( response ) {
+
+            if( response != 0 ) {
+
+                fields = JSON.parse( response );
+
+                // Populate fields with returned values
+                for( var key in fields ) {
+
+                    $field = $form.find('[name=' + key + ']');
+
+                    if( $field.is( 'select' ) ) {
+                        $field.find( 'option[value=' + fields[key] + ']' ).attr( 'selected', true );
+                    }
+
+                    if( $field.is( 'input' ) ) {
+                        $field.val( fields[key] );
+                    }
+
+                }
+
+                // Re-enable all fields
+                $form_fields.attr( 'disabled', false );
+                $spinner.css( 'visibility', 'hidden' );
+
+            }
+
+        });
+
+    });
+
+    // Add log entry manually
+    $(document).on( 'click', '#pms_add_log_entry', function(e) {
+        e.preventDefault()
+        e.stopImmediatePropagation();
+        pms_add_log_entry()
+    });
+
+    $(document).on('keypress', 'input', function (e) {
+        if (e.which == 13 && document.activeElement && document.activeElement.name == 'pms_admin_log' ) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            pms_add_log_entry()
+        }
+    });
+
+    function pms_add_log_entry(){
+        var subscription_id = jQuery('#pms-member-subscription-logs input[name="pms_subscription_id"]').val(),
+            log             = jQuery('#pms-member-subscription-logs input[name="pms_admin_log"]').val()
+
+        if( subscription_id && log ){
+            jQuery('#pms_add_log_entry').pms_addSpinner( 200 )
+            jQuery('#pms_add_log_entry').attr( 'disabled', true )
+
+            $.post( ajaxurl, {
+                action: 'add_log_entry',
+                nonce: pms_members_ajax.nonce,
+                subscription_id: subscription_id,
+                log: log }, function( response ) {
+
+                    response = JSON.parse( response )
+
+                    if( response.status && response.status == 'success' )
+                        jQuery('#pms-member-subscription-logs .pms-logs-holder' ).html( response.data )
+
+                jQuery('#pms-member-subscription-logs input[name="pms_admin_log"]').val('')
+
+                jQuery('#pms_add_log_entry').attr( 'disabled', false )
+
+                jQuery('#pms_add_log_entry').pms_removeSpinner( 200 )
+
+            })
+        }
+    }
+
+    // Billing Details
+    $(document).on( 'click', '#pms-member-billing-details #edit', function(e) {
+        e.preventDefault()
+
+        $('#pms-member-billing-details .billing-details').hide()
+        $('#pms-member-billing-details .form').show()
+
+        if( !PMS_States )
+            return
+
+        pms_handle_billing_state_field_display()
+
+        if( $.fn.chosen != undefined ){
+            $('#pms-member-billing-details .form #pms_billing_country').chosen( { search_contains: true } )
+
+            if( $('#pms-member-billing-details .form #pms_billing_state option').length > 0 )
+                $('#pms-member-billing-details .form #pms_billing_state').chosen( { search_contains: true } )
+        }
+
+    })
+
+    // handle the select_state Billing Filed on the User Edit page (needed when the PMS Billing Fields PB Field is used)
+    if ( typeof pagenow !== 'undefined' && pagenow === 'user-edit' ) {
+        pms_handle_billing_state_field_display();
+    }
+
+    $(document).on( 'change', '#pms_billing_country', function() {
+
+        pms_handle_billing_state_field_display()
+
+    })
+
+    $(document).on( 'click', '#pms-member-billing-details #save', function(e) {
+        e.preventDefault()
+
+        jQuery(this).pms_addSpinner( 200 )
+
+        if( !pms_billing_details || !pms_billing_details.fields )
+            return;
+
+        var data = {}
+            data.action     = 'pms_edit_member_billing_details'
+            data.security   = pms_billing_details.edit_member_details_nonce
+            data.member_id  = jQuery( 'input[name=pms_member_id]' ).val()
+
+        pms_billing_details.fields.forEach( function( field ){
+            data[field] = jQuery( 'input[name=' + field + ']' ).val()
+        })
+
+        if( jQuery( 'select[name=pms_billing_country]' ).length > 0 )
+            data.pms_billing_country = jQuery( 'select[name=pms_billing_country]' ).val()
+
+        if( PMS_States && PMS_States[data.pms_billing_country] )
+            data.pms_billing_state = jQuery( '.pms-billing-state__select' ).val()
+
+        $.post( ajaxurl, data, function( response ){
+
+            response = JSON.parse( response )
+
+            if( response.status && response.status == 'success' && response.address_output ){
+
+                jQuery('#pms-member-billing-details .billing-details .billing-details__data').html( response.address_output )
+
+                jQuery( '.billing-details__action span' ).show().fadeOut( 3500 )
+
+            }
+        })
+
+        jQuery(this).pms_removeSpinner( 200 )
+
+        $('#pms-member-billing-details .form').hide()
+        $('#pms-member-billing-details .billing-details').show()
+
+    })
+
+    function pms_handle_billing_state_field_display(){
+
+        var country = $('#pms-member-billing-details .form #pms_billing_country').val()
+
+        if ( ! country )
+            country = $('#profile-page form #pms_billing_country').val()
+
+        if( PMS_States[country] ){
+
+            if( $.fn.chosen != undefined )
+                $('.pms-billing-state__select').chosen('destroy')
+
+            $('.pms-billing-state__select option').remove()
+            $('.pms-billing-state__select').append('<option value=""></option>');
+
+            for( var key in PMS_States[country] ){
+                if( PMS_States[country].hasOwnProperty(key) )
+                    $('.pms-billing-state__select').append('<option value="'+ key +'">'+ PMS_States[country][key] +'</option>');
+            }
+
+            var prevValue = $('.pms-billing-state__input').val()
+
+            if( prevValue != '' )
+                $('.pms-billing-state__select').val( prevValue )
+
+            $('.pms-billing-state__input').removeAttr('name').removeAttr('id').hide()
+            $('.pms-billing-state__select').attr('name','pms_billing_state').attr('id','pms_billing_state').show()
+
+            if( $.fn.chosen != undefined )
+                $('#pms-member-billing-details .form .pms-billing-state__select').chosen( { search_contains: true } )
+
+        } else {
+
+            if( $.fn.chosen != undefined )
+                $('.pms-billing-state__select').chosen('destroy')
+
+            $('.pms-billing-state__select').removeAttr('name').removeAttr('id').hide()
+            $('.pms-billing-state__input').attr('name','pms_billing_state').attr('id','pms_billing_state').show()
+
+        }
+
+    }
+
+    // Display confirmation prompt on bulk delete members
+    $(document).off( 'click', '#doaction' ).on( 'click', '#doaction', function(e){
+        message = pms_confirmation_message.message.split("\\n").join("\n");
+        if ( $('#bulk-action-selector-top').val() == 'pms-delete-subscriptions' || $('#bulk-action-selector-bottom').val() == 'pms-delete-subscriptions' ){
+            return confirm(message);
+        }
+
+    });
+
+    $(document).off( 'click', '#doaction2' ).on( 'click', '#doaction2', function(e){
+        message = pms_confirmation_message.message.split("\\n").join("\n");
+        if ( $('#bulk-action-selector-top').val() == 'pms-delete-subscriptions' || $('#bulk-action-selector-bottom').val() == 'pms-delete-subscriptions' ){
+            return confirm(message);
+        }
+
+    });
+
+
+    // Handle the display of datepicker when Custom intervals are selected on Members page
+    if( $('#pms-filter-start-date').val() == 'custom' )
+        $('#pms-start-date-interval').show();
+    
+    if( $('#pms-filter-expiration-date').val() == 'custom' )
+        $('#pms-expiration-date-interval').show();
+
+    $('#pms-filter-start-date').change(function(e){
+        var startDateFilterValue = $('#pms-filter-start-date').val();
+
+        if( startDateFilterValue == 'custom' )
+            $('#pms-start-date-interval').show();
+        else
+            $('#pms-start-date-interval').hide();
+
+        if ( startDateFilterValue !== '' && startDateFilterValue !== 'custom' ) {
+            $('#pms-filter-expiration-date').focus();
+        }
+    });
+
+    $('#pms-filter-expiration-date').change(function(e){
+        if( $('#pms-filter-expiration-date').val() == 'custom' )
+            $('#pms-expiration-date-interval').show();
+        else
+            $('#pms-expiration-date-interval').hide();
+    });
+
+    $('#pms-filter-subscription-plan, #pms-filter-group, #pms-filter-payment-gateway, #pms-filter-start-date, #pms-filter-end-date').change(function(e){
+        $('#pms-filter-clear-filters').css('visibility', 'visible');
     });
 
 });

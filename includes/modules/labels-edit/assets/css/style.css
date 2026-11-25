@@ -1,0 +1,142 @@
+#pmsle-table{
+    margin-top: 20px;
+}
+
+#pmsle-table td{
+    vertical-align: middle;
+}
+
+#pmsle-table tr th:last-child {
+    border-right: 0 none;
+}
+
+#pmsle-table tr td{
+    padding: 8px;
+}
+
+#pmsle-table tr:last-child td{
+    border-bottom: 0 none;
+}
+
+#pmsle-table tr td:last-child{
+    border-right: 0 none;
+}
+
+.pmsle-table-number {
+    width: 40px;
+    box-sizing: border-box;
+}
+
+.pmsle-table-edit,
+.pmsle-table-delete{
+    width: 100px;
+}
+
+.pmsle-table-edit,
+.pmsle-table-delete{
+    width: 70px;
+}
+
+.pmsle-table-number,
+.pmsle-table-edit,
+.pmsle-table-delete{
+    text-align: center !important;
+}
+
+#pmsle-delete-all-fields{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    background: #FFFFFF;
+    border: 1px solid #e76054;
+    border-radius: 2px;
+    padding: 5px;
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 20px;
+    color: #e76054;
+}
+
+#pmsle-delete-all-fields:hover{
+    text-decoration: none;
+    background: #F0F0F0;
+    border-color: #e76054;
+}
+
+#pmsle-table .pmsle-table-label li {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+#pmsle-table li strong{
+    flex-basis: 100px;
+}
+
+#pmsle-table li pre{
+    display: inline;
+    vertical-align: top;
+    margin: 0;
+    white-space: pre-wrap;
+    flex-basis: calc( 100% - 100px);
+}
+
+#pmsle select,
+#pmsle .chosen-container,
+#pmsle textarea {
+    flex-grow: 1;
+    max-width: 100%;
+}
+
+#pmsle-table {
+    margin-top: 50px;
+}
+
+#pmsle-submit {
+    margin-top: 35px;
+}
+
+.pmsle-var-list {
+    margin: 0;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+}
+
+.pmsle-var-list li {
+    margin: 0;
+}
+
+#pmsle-example {
+    align-items: flex-start;
+}
+
+#pmsle-example .pmsle-example-container strong {
+    font-weight: 500;
+    margin-right: 5px;
+}
+
+#pmsle-upload {
+    width: auto;
+    margin-left: 10px;
+}
+
+#pmsle-table .pmsle-table-label li.pmsle-stale-warning {
+    background: #FDFBE6;
+    padding: 10px;
+    margin-top: 20px;
+
+    color: #1E1E1E;
+    font-style: italic;
+}
+
+#pmsle-table .pmsle-table-label li.pmsle-stale-warning .dashicons {
+    flex-basis: auto;
+    margin-right: 5px;
+    color: #ffb900;
+}

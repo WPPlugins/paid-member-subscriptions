@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 /*
  * Base class to register post types more easily
  *
@@ -45,10 +48,13 @@ Class PMS_Custom_Post_Type {
      */
     public function __construct( $post_type = '', $singular_name = '', $plural_name = '', $args = array() ) {
 
-        $this->post_type = $post_type;
+        $this->post_type     = $post_type;
         $this->singular_name = $singular_name;
-        $this->plural_name = $plural_name;
-        $this->args = $args;
+        $this->plural_name   = $plural_name;
+        $this->args          = $args;
+
+        // Filter arguments before anything
+        add_action( 'init', array( $this, 'filter_arguments' ) );
 
         // Hook the register post type method to init
         add_action( 'init', array( $this, 'register_post_type' ) );
@@ -70,6 +76,23 @@ Class PMS_Custom_Post_Type {
 
 
     /*
+     * Helper method to filter the arguments. Due to the fact that certain WP functions are not available before the "init" hook
+     * the filtering will be done on init to avoid errors.
+     *
+     */
+    public function filter_arguments() {
+
+        // For the moment only administrators should be able to see custom post types
+        if( !current_user_can( apply_filters( 'pms_custom_post_type_capability', 'manage_options', $this->post_type ) ) ) {
+            $this->args['show_ui'] = false;
+        }
+
+        $this->args = apply_filters( 'pms_custom_post_type_args', $this->args, $this->post_type );
+
+    }
+
+
+    /*
      * Method that registers a new custom post type
      *
      */
@@ -79,16 +102,16 @@ Class PMS_Custom_Post_Type {
 
         // Labels
         $labels = array(
-            'name'               => sprintf( _x( '%s', 'post type general name', 'paid-member-subscriptions' ), $this->plural_name ),
-            'singular_name'      => sprintf( _x( '%s', 'post type singular name', 'paid-member-subscriptions' ), $this->singular_name ),
-            'menu_name'          => sprintf( _x( '%s', 'admin menu', 'paid-member-subscriptions' ), $this->plural_name ),
-            'name_admin_bar'     => sprintf( _x( '%s', 'add new on admin bar', 'paid-member-subscriptions' ), $this->singular_name ),
-            'add_new'            => _x( 'Add New', 'paid-member-subscriptions' ),
+            'name'               => sprintf( _x( '%s', 'post type general name', 'paid-member-subscriptions' ), $this->plural_name ),// phpcs:ignore WordPress.WP.I18n.NoEmptyStrings
+            'singular_name'      => sprintf( _x( '%s', 'post type singular name', 'paid-member-subscriptions' ), $this->singular_name ),// phpcs:ignore WordPress.WP.I18n.NoEmptyStrings
+            'menu_name'          => sprintf( _x( '%s', 'admin menu', 'paid-member-subscriptions' ), $this->plural_name ),// phpcs:ignore WordPress.WP.I18n.NoEmptyStrings
+            'name_admin_bar'     => sprintf( _x( '%s', 'add new on admin bar', 'paid-member-subscriptions' ), $this->singular_name ),// phpcs:ignore WordPress.WP.I18n.NoEmptyStrings
+            'add_new'            => __( 'Add New', 'paid-member-subscriptions' ),
             'add_new_item'       => sprintf( __( 'Add New %s', 'paid-member-subscriptions' ), $this->singular_name ),
             'new_item'           => sprintf( __( 'New %s', 'paid-member-subscriptions' ), $this->singular_name ),
             'edit_item'          => sprintf( __( 'Edit %s', 'paid-member-subscriptions' ), $this->singular_name ),
             'view_item'          => sprintf( __( 'View %s', 'paid-member-subscriptions' ), $this->singular_name ),
-            'all_items'          => sprintf( __( '%s', 'paid-member-subscriptions' ), $this->plural_name ),
+            'all_items'          => sprintf( __( '%s', 'paid-member-subscriptions' ), $this->plural_name ),// phpcs:ignore WordPress.WP.I18n.NoEmptyStrings
             'search_items'       => sprintf( __( 'Search %s', 'paid-member-subscriptions' ), $this->plural_name ),
             'parent_item_colon'  => sprintf( __( 'Parent %s:', 'paid-member-subscriptions' ), $this->plural_name ),
             'not_found'          => sprintf( __( 'No %s found', 'paid-member-subscriptions' ), strtolower( $this->plural_name ) ),
@@ -161,10 +184,20 @@ Class PMS_Custom_Post_Type {
 
         // If the file exists where it should be, enqueue it
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'assets/js/admin/' . $js_file_name ) )
-            wp_enqueue_script( $this->post_type . '-js', PMS_PLUGIN_DIR_URL . 'assets/js/admin/' . $js_file_name, array( 'jquery' ) );
+            wp_enqueue_script( $this->post_type . '-js', PMS_PLUGIN_DIR_URL . 'assets/js/admin/' . $js_file_name, array( 'jquery', 'pms-admin' ) );
 
 
         do_action( 'pms_cpt_enqueue_admin_scripts_' . $this->post_type );
+
+    }
+
+    /**
+     * 0-5 reserved for Group Subscriptions
+     * @return array   error messages
+     */
+    public function get_admin_notices(){
+
+        return apply_filters( 'pms_cpt_admin_notice_messages', array() );
 
     }
 

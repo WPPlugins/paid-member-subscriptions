@@ -1,14 +1,22 @@
 <?php
-/*
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/**
  * Verifies whether the IPN received is coming from PayPal
  *
  */
-
 Class PMS_IPN_Verifier {
 
     public $is_sandbox = false;
 
     public $valid = false;
+
+    /*
+     * Why the last validate() call got neither VERIFIED nor INVALID from PayPal. Empty when PayPal answered.
+     */
+    public $request_error = '';
 
     public $post_data;
 
@@ -22,9 +30,9 @@ Class PMS_IPN_Verifier {
     public function get_endpoint() {
 
         if( $this->is_sandbox == false )
-            $this->endpoint = 'https://www.paypal.com/cgi-bin/webscr/';
+            $this->endpoint = 'https://ipnpb.paypal.com/cgi-bin/webscr/';
         else
-            $this->endpoint = 'https://www.sandbox.paypal.com/cgi-bin/webscr/';
+            $this->endpoint = 'https://ipnpb.sandbox.paypal.com/cgi-bin/webscr/';
 
         return $this->endpoint;
 
@@ -44,12 +52,27 @@ Class PMS_IPN_Verifier {
         $body = array( 'cmd' => '_notify-validate' );
         $body += wp_unslash( $this->post_data );
 
+        /**
+         * Filter to modify the arguments passed to the remote post function
+         *
+         * @param array
+         *
+         */
+        $args = apply_filters( 'pms_paypal_ipn_validate_args', array( 'timeout' => 30, 'body' => $body ) );
+
         // Make the call to PayPal
-        $request = wp_remote_post( $this->get_endpoint(), array( 'timeout' => 30, 'body' => $body ) );
+        $request = wp_remote_post( $this->get_endpoint(), $args );
 
         // Verify if IPN is valid
         if( !is_wp_error( $request ) && wp_remote_retrieve_response_code( $request ) == 200 && !empty( $request['body'] ) && strstr( $request['body'], 'VERIFIED' ) )
             $this->valid = true;
+
+        if( is_wp_error( $request ) )
+            $this->request_error = $request->get_error_message();
+        elseif( wp_remote_retrieve_response_code( $request ) != 200 )
+            $this->request_error = 'HTTP ' . wp_remote_retrieve_response_code( $request );
+        elseif( !$this->valid && strpos( wp_remote_retrieve_body( $request ), 'INVALID' ) === false )
+            $this->request_error = 'unexpected response';
 
         return $this->valid;
 

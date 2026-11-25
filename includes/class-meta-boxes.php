@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 Class PMS_Meta_Box {
 
     /**
@@ -50,19 +53,27 @@ Class PMS_Meta_Box {
      */
     public function __construct( $id = '', $title ='', $post_type = '', $context = 'advanced' ) {
 
-        $this->id = $id;
-        $this->title = $title;
+        $this->id        = $id;
+        $this->title     = $title;
         $this->post_type = $post_type;
-        $this->context = $context;
+        $this->context   = $context;
 
-        add_action( 'add_meta_boxes' , array( $this, 'remove_meta_boxes' ) );
-        add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
-        add_action( 'save_post', array( $this, 'save_meta_box' ) );
+        if( $this->post_type == pms_get_current_post_type() ) {
 
-        // Enqueue scripts
-        if( is_admin() )
-            add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
+            add_action( 'add_meta_boxes' , array( $this, 'remove_meta_boxes' ) );
+            add_action( 'add_meta_boxes', array( $this, 'add_meta_box' ) );
 
+            // Enqueue scripts
+            if( is_admin() )
+                add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
+
+        }
+
+        // Save posts, pages and custom post types
+        add_action( 'save_post', array( $this, 'save_meta_box' ), 10, 2 );
+
+        // Save attachments, which are handled different in the WP core
+        add_action( 'attachment_updated', array( $this, 'save_meta_box' ), 10, 2 );
     }
 
 
@@ -131,7 +142,7 @@ Class PMS_Meta_Box {
      * Method that saves the meta box data
      *
      */
-    public function save_meta_box( $post_id ) {
+    public function save_meta_box( $post_id, $post ) {
 
         /*
          * Must verify nonce
@@ -141,8 +152,10 @@ Class PMS_Meta_Box {
         if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE )
             return $post_id;
 
+        if( $this->post_type != $post->post_type )
+            return $post_id;
 
-        do_action( 'pms_save_meta_box_' . $this->post_type, $post_id );
+        do_action( 'pms_save_meta_box_' . $this->post_type, $post_id, $post );
 
     }
 

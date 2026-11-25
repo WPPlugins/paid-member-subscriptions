@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 // WP_List_Table is not loaded automatically in the plugins section
 if( ! class_exists( 'WP_List_Table' ) ) {
     require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
@@ -16,7 +19,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
      * Member
      *
      * @access public
-     * @var int
+     * @var Object
      */
     public $member;
 
@@ -52,7 +55,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
+    /**
      * Overwrites the parent class.
      * Define the columns for the members
      *
@@ -66,15 +69,33 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
             'start_date'        => __( 'Start Date', 'paid-member-subscriptions' ),
             'expiration_date'   => __( 'Expiration date', 'paid-member-subscriptions' ),
             'status'   			=> __( 'Status', 'paid-member-subscriptions' ),
+            'auto_renewal'      => __( 'Auto-renewing', 'paid-member-subscriptions' ),
+            'active_trial'      => __( 'Active Trial', 'paid-member-subscriptions' ),
             'actions'           => ''
         );
+
+        if( ! pms_payment_gateways_support( pms_get_active_payment_gateways(), 'recurring_payments' ) )
+            unset( $columns['auto_renewal'] );
+
+        if( ! pms_payment_gateways_support( pms_get_active_payment_gateways(), 'subscription_free_trial' ) )
+            unset( $columns['active_trial'] );
+
+        // If user has a single subscription that is recurring, update expiration date column label to Next Payment Date
+        if( !empty( $this->member->subscriptions ) && count( $this->member->subscriptions ) == 1 ){
+
+            $subscription = pms_get_member_subscription( $this->member->subscriptions[0]['id'] );
+
+            if( $subscription->is_auto_renewing() )
+                $columns['expiration_date'] = __( 'Next Payment Date', 'paid-member-subscriptions' );
+
+        }
 
         return $columns;
 
     }
 
 
-    /*
+    /**
      * Overwrites the parent class.
      * Define which columns to hide
      *
@@ -88,7 +109,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
+    /**
      * Overwrites the parent class.
      * Define which columns are sortable
      *
@@ -102,7 +123,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
+    /**
      * Method to add an entire row to the table
      * Replaces parent method
      *
@@ -119,52 +140,13 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
         if( !$this->member->is_member() )
             $row_classes .= ' pms-add-new edit-active';
 
-        echo '<tr class="' . $row_classes . '">';
-        $this->single_row_columns( $item );
-        echo '</tr>';
-    }
-
-
-    /*
-     * Adds the rows if data exists, if not adds the empty row to be filled
-     * Replaces parent method
-     *
-     */
-    public function display_rows_or_placeholder() {
-        if ( $this->has_items() ) {
-            $this->display_rows();
-        } else {
-            $this->single_row_add_new( array() );
-        }
-    }
-
-
-    /*
-     * Method to insert a new empty row
-     *
-     * @param array $subscription_plan_ids  - an array with the subscription plans already added to the table
-     *
-     */
-    public function single_row_add_new( $subscription_plan_ids ) {
-
-        $this->existing_subscription_plan_ids = $subscription_plan_ids;
-
-        $item = array(
-            'subscription_plan_id'  => '',
-            'subscription_plan'     => '',
-            'start_date'            => date('Y-m-d'),
-            'expiration_date'       => '',
-            'status'			    => 'active'
-        );
-
-        echo '<tr class="pms-add-new edit-active">';
+        echo '<tr class="' . esc_attr( $row_classes ) . '">';
             $this->single_row_columns( $item );
         echo '</tr>';
-
     }
 
 
-    /*
+    /**
      * Method to add extra actions before and after the table
      * Replaces parent method
      *
@@ -178,7 +160,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
+    /**
      * Returns the table data
      *
      * @return array
@@ -188,23 +170,26 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
 
         $data = array();
 
-        if( !$this->member->is_member() )
-            return $data;
-
         $item_count = 0;
 
-        foreach( $this->member->subscriptions as $subscription ) {
+        $member_subscriptions = pms_get_member_subscriptions( array( 'user_id' => $this->member->user_id, 'include_abandoned' => true ) );
 
-            $user_subscription_plan = pms_get_subscription_plan( $subscription['subscription_plan_id'] );
+        foreach( $member_subscriptions as $member_subscription ) {
 
-            $data[] = array(
-                'subscription_plan_id'  => $subscription['subscription_plan_id'],
-                'subscription_plan'     => $user_subscription_plan->name,
-                'start_date'            => pms_sanitize_date( $subscription['start_date'] ),
-                'expiration_date'       => pms_sanitize_date( $subscription['expiration_date'] ),
-				'status'			    => $subscription['status'],
-                'item_count'            => $item_count
-            );
+            $user_subscription_plan = pms_get_subscription_plan( $member_subscription->subscription_plan_id );
+
+            $data[] = apply_filters( 'pms_member_subscription_list_table_data', array(
+                'subscription_id'      => $member_subscription->id,
+                'subscription_plan_id' => $member_subscription->subscription_plan_id,
+                'subscription_plan'    => $user_subscription_plan->name,
+                'start_date'           => apply_filters('pms_match_date_format_to_wp_settings', pms_sanitize_date( $member_subscription->start_date ), false ),
+                'expiration_date'      => apply_filters('pms_match_date_format_to_wp_settings', pms_sanitize_date( $member_subscription->expiration_date ), false ),
+                'next_payment_date'    => apply_filters('pms_match_date_format_to_wp_settings', pms_sanitize_date( $member_subscription->billing_next_payment ), false ),
+				'status'               => $member_subscription->status,
+                'auto_renewal'         => $member_subscription->is_auto_renewing(),
+                'active_trial'         => !empty( $member_subscription->trial_end ) && strtotime( $member_subscription->trial_end ) > time() ? true : false,
+                'item_count'           => $item_count
+            ), $member_subscription );
 
             $item_count++;
         }
@@ -232,41 +217,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
-     * Allows the addition of new items before the actual display of the table
-     *
-     * @param array $items  - an array with individual row items
-     *
-     */
-    public function add_items( $items = array() ) {
-
-        if( empty( $items ) )
-            return;
-
-        foreach( $items as $item ) {
-            $this->items[] = $item;
-        }
-
-    }
-
-
-    /*
-     * Allows the replacing of the items before the display of the table
-     *
-     * @param array $items - an array with individual row items
-     *
-     */
-    public function replace_items( $items = array() ) {
-
-        if( empty( $items ) )
-            return;
-
-        $this->items = $items;
-
-    }
-
-
-    /*
+    /**
      * Return data that will be displayed in each column
      *
      * @param array $item           - data for the current row
@@ -285,16 +236,7 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
     }
 
 
-    /*
-     * Compares the ids of two subscription plans
-     *
-     */
-    public function compare_subscription_plans( $object_a, $object_b ) {
-        return $object_a->id - $object_b->id;
-    }
-
-
-    /*
+    /**
      * Return data that will be displayed in the subscription plan column
      *
      * @param array $item           - data for the current row
@@ -304,50 +246,26 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
      */
     public function column_subscription_plan( $item ) {
 
-        if( !empty( $item['subscription_plan_id'] ) )
-            $subscription_plans = pms_get_subscription_plans_group( $item['subscription_plan_id'] );
-        else {
-
-            $subscription_plans = pms_get_subscription_plans();
-
-            if( isset( $this->existing_subscription_plan_ids ) && !empty( $this->existing_subscription_plan_ids ) && !empty($subscription_plans) ) {
-
-                foreach( $this->existing_subscription_plan_ids as $existing_subscription_plan_id ) {
-
-                    $group_subscriptions = pms_get_subscription_plans_group( $existing_subscription_plan_id );
-
-                    $subscription_plans_diff = array_udiff( $subscription_plans, $group_subscriptions, array( $this, 'compare_subscription_plans' ) );
-
-                    $subscription_plans = array_values( $subscription_plans_diff );
-
-                }
-
-            }
-
-        }
-
-
-        $output = '<span>' . ( !empty( $item['subscription_plan'] ) ? $item['subscription_plan'] : sprintf( __( 'Not Found - ID: %s', 'paid-member-subscriptions' ), $item['subscription_plan_id'] ) ) . '</span>';
-
-        $output .= '<input type="hidden" name="pms-member-subscriptions[' . array_search( $item, $this->items ) . '][subscription_plan]" value="' . ( isset( $item['subscription_plan'] ) ? $item['subscription_plan'] : '' ) . '" class="pms-subscription-field" />';
-
-        $output .= '<select name="pms-member-subscriptions[' . array_search( $item, $this->items ) . '][subscription_plan_id]" class="pms-subscription-field ' . ( (isset( $item['errors'] ) && in_array( 'subscription_plan_id', $item['errors'] ) ) ? 'pms-field-error' : '' ) . '">';
-
-            if( empty( $item['subscription_plan_id'] ) )
-                $output .= '<option value="">' . __( 'Select...', 'paid-member-subscriptions' ) . '</option>';
-
-            foreach( $subscription_plans as $subscription_plan ) {
-                $output .= '<option data-group="' . pms_get_subscription_plans_group_parent_id( $subscription_plan->id ) . '" value="' . esc_attr( $subscription_plan->id ) . '"' . selected( $subscription_plan->id, $item['subscription_plan_id'], false ) . '>' . $subscription_plan->name . '</option>';
-            }
-
-        $output .= '</select>';
+        $plan_name = !empty( $item['subscription_plan'] ) ? esc_html( $item['subscription_plan'] ) : sprintf( __( 'Not Found - ID: %s', 'paid-member-subscriptions' ), $item['subscription_plan_id'] );
+        
+        /**
+         * Filter the subscription plan name in the member subscription list table
+         *
+         * @param string $plan_name           - the subscription plan name
+         * @param array  $item                - the current row data
+         * @param object $member              - the member object
+         *
+         */
+        $plan_name = apply_filters( 'pms_member_subscription_list_table_column_subscription_plan', $plan_name, $item, $this->member );
+        
+        $output = '<span>' . $plan_name . '</span>';
 
         return $output;
 
     }
 
 
-    /*
+    /**
      * Return data that will be displayed in the start date column
      *
      * @param array $item           - data for the current row
@@ -357,16 +275,14 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
      */
     public function column_start_date( $item ) {
 
-        $output = '<span>' . $item['start_date'] . '</span>';
-
-        $output .= '<input type="text" name="pms-member-subscriptions[' . array_search( $item, $this->items ) . '][start_date]" class="datepicker pms-subscription-field ' . ( (isset( $item['errors'] ) && in_array( 'start_date', $item['errors'] ) ) ? 'pms-field-error' : '' ) . '" value="' . $item['start_date'] . '" />';
+        $output = '<span>' . esc_html( $item['start_date'] ) . '</span>';
 
         return $output;
 
     }
 
 
-    /*
+    /**
      * Return data that will be displayed in the expiration date column
      *
      * @param array $item           - data for the current row
@@ -376,16 +292,14 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
      */
     public function column_expiration_date( $item ) {
 
-        $output = '<span>' . $item['expiration_date'] . '</span>';
-
-        $output .= '<input type="text" name="pms-member-subscriptions[' . array_search( $item, $this->items ) . '][expiration_date]" class="datepicker pms-subscription-field ' . ( (isset( $item['errors'] ) && in_array( 'expiration_date', $item['errors'] ) ) ? 'pms-field-error' : '' ) . '" value="' . $item['expiration_date'] . '" />';
+        $output = '<span>' . ( ! empty( $item['expiration_date'] ) ? esc_html( $item['expiration_date'] ) : ( !empty( $item['next_payment_date'] ) ? esc_html( $item['next_payment_date'] ) : __( 'Unlimited', 'paid-member-subscriptions' ) ) ) . '</span>';
 
         return $output;
 
     }
 
 
-    /*
+    /**
      * Return data that will be displayed in the status column
      *
      * @param array $item           - data for the current row
@@ -395,24 +309,41 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
      */
     public function column_status( $item ) {
 
-        $statuses = pms_get_member_statuses();
+        $statuses = pms_get_member_subscription_statuses();
 
-        $output = '<span>' . ( isset($statuses[ $item['status'] ]) ? $statuses[ $item['status'] ] : '' ) . '</span>';
-
-        $output .= '<select name="pms-member-subscriptions[' . array_search( $item, $this->items ) . '][status]" class="pms-subscription-field ' . ( (isset( $item['errors'] ) && in_array( 'status', $item['errors'] ) ) ? 'pms-field-error' : '' ) . '">';
-
-        foreach( pms_get_member_statuses() as $member_status_slug => $member_status_name ) {
-            $output .= '<option value="' . $member_status_slug . '"' . selected( $member_status_slug, $item['status'], false ) . '>' . $member_status_name . '</option>';
-        }
-
-        $output .= '</select>';
+        $output = '<span>' . ( isset($statuses[ $item['status'] ]) ? esc_html( $statuses[ $item['status'] ] ) : '' ) . '</span>';
 
         return $output;
 
     }
 
 
-    /*
+    /**
+     * Return data that will be displayed in the auto-renewal column
+     *
+     * @param array $item           - data for the current row
+     *
+     * @return string
+     *
+     */
+    public function column_auto_renewal( $item ) {
+
+        $output = ( $item['auto_renewal'] ? __( 'Yes', 'paid-member-subscriptions' ) : __( 'No', 'paid-member-subscriptions' ) );
+
+        return $output;
+
+    }
+
+    public function column_active_trial( $item ) {
+
+        $output = ( $item['active_trial'] ? __( 'Yes', 'paid-member-subscriptions' ) : __( 'No', 'paid-member-subscriptions' ) );
+
+        return $output;
+
+    }
+
+
+    /**
      * Return data that will be displayed in the actions column
      *
      * @param array $item           - data for the current row
@@ -424,13 +355,9 @@ Class PMS_Member_Subscription_List_Table extends WP_List_Table {
 
         $output = '<div class="row-actions">';
 
-            if( $this->member->is_member() )
-                $output .= '<a href="#" class="pms-edit-subscription-details button button-secondary">' . __( 'Edit', 'paid-member-subscriptions' ) . '</a>';
+            $output .= '<a href="' . esc_url( add_query_arg( array( 'page' => 'pms-members-page', 'subpage' => 'edit_subscription', 'subscription_id' => $item['subscription_id'] ), 'admin.php' ) ) . '" class="button button-secondary">' . __( 'Edit', 'paid-member-subscriptions' ) . '</a>';
 
-            $output .= '<a href="#" class="pms-edit-subscription-details-cancel button">' . __( 'Cancel', 'paid-member-subscriptions' ) . '</a>';
-
-            if( $this->member->is_member() )
-                $output .= '<span class="trash"><a onclick="return confirm( \'' . __( "Are you sure you want to remove this Subscription Plan?", "paid-member-subscriptions" ) . ' \' )" href="' . esc_url( wp_nonce_url( add_query_arg( array( 'pms-action' => 'member_remove_subscription_plan', 'subscription_plan_id' => $item['subscription_plan_id'], 'member_id' => $this->member->user_id ) ), 'pms_member_nonce' ) ) . '" class="submitdelete">' . __( 'Remove', 'paid-member-subscriptions' ) . '</a></span>';
+            $output = apply_filters( 'pms_member_subscription_list_table_column_actions', $output, $item );
 
         $output .= '</div>';
 

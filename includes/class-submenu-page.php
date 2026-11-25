@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 Class PMS_Submenu_Page {
 
     /**
@@ -27,6 +30,14 @@ Class PMS_Submenu_Page {
     public $menu_title;
 
     /**
+     * Menu title
+     *
+     * @access public
+     * @var string
+     */
+    public $menu_slug;
+
+    /**
      * User capability that will be able to view/edit this page
      *
      * @access public
@@ -51,6 +62,14 @@ Class PMS_Submenu_Page {
     public $settings_slug;
 
     /**
+     * Screen option slug
+     *
+     * @access public
+     * @var string
+     */
+    public $screen_option;
+
+    /**
 	 * Option values
 	 *
      * Holds the settings option values, used for options/settings pages
@@ -60,30 +79,42 @@ Class PMS_Submenu_Page {
      */
     protected $options;
 
+    public $admin_notices;
 
-    public function __construct( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $priority = 10, $settings_slug = '' ) {
 
-        $this->parent_slug = $parent_slug;
-        $this->page_title = $page_title;
-        $this->menu_title = $menu_title;
-        $this->capability = $capability;
-        $this->menu_slug = $menu_slug;
-        $this->priority = $priority;
+    public function __construct( $parent_slug, $page_title, $menu_title, $capability, $menu_slug, $priority = 10, $settings_slug = '', $screen_option = '' ) {
+
+        $this->parent_slug   = $parent_slug;
+        $this->page_title    = $page_title;
+        $this->menu_title    = $menu_title;
+        $this->capability    = $capability;
+        $this->menu_slug     = $menu_slug;
+        $this->priority      = $priority;
         $this->settings_slug = $settings_slug;
+        $this->screen_option = $screen_option;
 
         add_action( 'admin_menu', array( $this, 'add_submenu_page' ), $this->priority );
 
-        add_action( 'admin_notices', array( $this, 'admin_notices_error_messages' ) );
+        add_action( 'init', array( $this, 'catch_admin_notice' ) );
+
+        add_action( 'admin_notices', array( $this, 'print_admin_notices_messages' ) );
 
         // Enqueue scripts
         if( is_admin() )
             add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_scripts' ) );
 
         // Register settings if they exist
-        if( !empty( $this->settings_slug ) )
+        if( ! empty( $this->settings_slug ) )
             add_action( 'admin_init', array( $this, 'register_settings' ) );
 
-		add_filter( 'set-screen-option', array( $this, 'set_screen_option' ), 10, 3 );
+        // Screen option settings
+        // The general filter is in functions-admin.php, both need to be used with version 5.4.2 at least
+
+        /**
+         * Necessary since WordPress 5.4.2
+         */
+        if( !empty( $this->screen_option ) )
+            add_filter( "set_screen_option_{$this->screen_option}", array( $this, 'set_screen_option' ), 20, 3 );
 
     }
 
@@ -94,7 +125,7 @@ Class PMS_Submenu_Page {
 	 */
 	public function add_submenu_page() {
 
-		$page_hook = add_submenu_page( $this->parent_slug, $this->page_title, $this->menu_title, $this->capability, $this->menu_slug, array( $this, 'output_content' ) );
+		$page_hook = add_submenu_page( $this->parent_slug, $this->page_title, $this->menu_title, apply_filters( 'pms_submenu_page_capability', $this->capability, $this->menu_slug ), $this->menu_slug, array( $this, 'output_content' ) );
 
 		// Action that loads Screen Options
 		add_action( 'load-' . $page_hook, array( $this, 'add_screen_options' ) );
@@ -119,7 +150,10 @@ Class PMS_Submenu_Page {
 	 */
 	public function set_screen_option( $status, $option, $value ) {
 
-		return $value;
+        if( $option == $this->screen_option )
+            return $value;
+
+        return $status;
 
 	}
 
@@ -151,7 +185,61 @@ Class PMS_Submenu_Page {
      * Callback to sanitize the settings before saving
      */
     public function sanitize_settings( $options ) {
+
         return $options;
+
+    }
+
+
+    /**
+     * Returns a message by the provided code.
+     *
+     * Should be overwritten by the extending class
+     *
+     * @param int $code
+     *
+     * @return string
+     *
+     */
+    protected function get_message_by_code( $code = 0 ) {
+
+        return '';
+
+    }
+
+
+    /**
+     * Catches messages sent through the URL
+     *
+     */
+    public function catch_admin_notice() {
+
+        // Exit if we're not on a subpage
+        if( empty( $_GET['page'] ) )
+            return;
+
+        // Return if the current page is not the one accessed
+        if( $_GET['page'] !== $this->menu_slug )
+            return;
+
+        // Return if no message exists
+        if( empty( $_GET['message'] ) )
+            return;
+
+        $message_code = absint( $_GET['message'] );
+
+        $type = '';
+
+        if( isset( $_GET['error'] ) )
+            $type = 'error';
+        elseif( isset( $_GET['updated'] ) )
+            $type = 'updated';
+
+        $message = $this->get_message_by_code( $message_code );
+
+        if( ! empty( $message ) )
+            $this->add_admin_notice( $message, $type );
+
     }
 
 
@@ -168,12 +256,10 @@ Class PMS_Submenu_Page {
             );
         }
 
-        $this->admin_notice_class = $class;
-
     }
 
 
-    /*
+    /**
      * Method that allows insertion of multiple error messages at once
      *
      */
@@ -249,20 +335,20 @@ Class PMS_Submenu_Page {
     }
 
 
-    /*
+    /**
      * Method to display the admin notices to the user
      *
      */
-    public function admin_notices_error_messages() {
+    public function print_admin_notices_messages() {
 
         if( !isset( $this->admin_notices ) )
             return;
 
-        echo '<div class="' . $this->admin_notice_class . ' pms-admin-notice">';
-            foreach( $this->admin_notices as $notice ) {
-                echo '<p>' . $notice['message'] . '</p>';
-            }
-        echo '</div>';
+        foreach( $this->admin_notices as $notice ) {
+            echo '<div class="' . esc_attr( $notice['type'] ) . ' pms-admin-notice pms-notice">';
+                echo '<p>' . esc_html( $notice['message'] ) . '</p>';
+            echo '</div>';
+        }
 
     }
 
@@ -282,11 +368,13 @@ Class PMS_Submenu_Page {
         $js_file_name = str_replace( '-', '_', $this->menu_slug );
         $js_file_name = 'submenu-page-' . str_replace( '_', '-', str_replace( 'pms_', '', $js_file_name ) ) . '.js';
 
+        do_action( 'pms_submenu_page_enqueue_admin_scripts_before_' . $this->menu_slug, $this->menu_slug );
+
         // If the file exists where it should be, enqueue it
         if( file_exists( PMS_PLUGIN_DIR_PATH . 'assets/js/admin/' . $js_file_name ) )
-            wp_enqueue_script( $this->menu_slug . '-js', PMS_PLUGIN_DIR_URL . 'assets/js/admin/' . $js_file_name, array( 'jquery', 'jquery-ui-core' ) );
+            wp_enqueue_script( $this->menu_slug . '-js', PMS_PLUGIN_DIR_URL . 'assets/js/admin/' . $js_file_name, array( 'jquery', 'jquery-ui-core' ), PMS_VERSION );
 
-        do_action( 'pms_submenu_page_enqueue_admin_scripts_' . $this->menu_slug );
+        do_action( 'pms_submenu_page_enqueue_admin_scripts_' . $this->menu_slug, $this->menu_slug );
 
     }
 

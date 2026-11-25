@@ -1,9 +1,12 @@
 <?php
-/*
+
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/**
  * Payment Gateways base class
  *
  */
-
 Class PMS_Payment_Gateway {
 
     /**
@@ -87,6 +90,24 @@ Class PMS_Payment_Gateway {
     public $form_location;
 
     /**
+     * The user data at checkout
+     *
+     * @access public
+     * @var array
+     *
+     */
+    public $user_data;
+
+    /**
+     * The member subscription data at checkout
+     *
+     * @access public
+     * @var array
+     *
+     */
+    public $subscription_data;
+
+    /**
      * If test mode
      *
      * @access public
@@ -95,28 +116,53 @@ Class PMS_Payment_Gateway {
     public $test_mode;
 
 
-    public function __construct( $payment_data = array() ) {
+    /**
+     * A list of supported features
+     *
+     * @access public
+     * @var array
+     */
+    public $supports = array();
 
-        if( !empty( $payment_data ) ) {
 
-            $this->payment_id        = ( isset( $payment_data['payment_id'] ) ? $payment_data['payment_id'] : 0 );
-            $this->user_id           = ( isset( $payment_data['user_data']['user_id'] ) ? $payment_data['user_data']['user_id'] : 0 );
-            $this->user_email        = ( isset( $payment_data['user_data']['user_email'] ) ? $payment_data['user_data']['user_email'] : '' );
-            $this->subscription_plan = ( isset( $payment_data['user_data']['subscription'] ) && is_object( $payment_data['user_data']['subscription'] ) ? $payment_data['user_data']['subscription'] : '' );
-            $this->currency          = ( isset( $payment_data['currency'] ) ? $payment_data['currency'] : 'USD' );
-            $this->amount            = ( isset( $payment_data['amount'] ) ? $payment_data['amount'] : 0 );
-            $this->sign_up_amount    = ( isset( $payment_data['sign_up_amount'] ) ? $payment_data['sign_up_amount'] : NULL );
-            $this->recurring         = ( isset( $payment_data['recurring'] ) ? $payment_data['recurring'] : 0 );
-            $this->redirect_url      = ( isset( $payment_data['redirect_url'] ) ? $payment_data['redirect_url'] : '' );
-            $this->form_location     = ( isset( $payment_data['form_location'] ) ? $payment_data['form_location'] : '' );
-            $this->test_mode         = pms_is_payment_test_mode();
+    /**
+     * Constructor
+     *
+     * @param array $data
+     *
+     */
+    public function __construct( $data = array() ) {
 
-        }
+        $this->set_data( $data );
 
         $this->init();
 
-        do_action( 'pms_payment_gateway_initialised', $this );
+        /**
+         * Gateway initialised
+         *
+         */
+        do_action( 'pms_payment_gateway_initialised', $this, $data );
 
+    }
+
+    public function set_data( $data = array() ){
+
+        $this->payment_id        = ( isset( $data['payment_id'] ) ? $data['payment_id'] : 0 );
+        $this->user_id           = ( isset( $data['user_data']['user_id'] ) ? $data['user_data']['user_id'] : 0 );
+        $this->user_email        = ( isset( $data['user_data']['user_email'] ) ? $data['user_data']['user_email'] : '' );
+        $this->subscription_plan = ( isset( $data['user_data']['subscription'] ) && is_object( $data['user_data']['subscription'] ) ? $data['user_data']['subscription'] : '' );
+        $this->currency          = ( isset( $data['currency'] ) ? $data['currency'] : pms_get_active_currency() );
+        $this->amount            = ( isset( $data['amount'] ) ? $data['amount'] : 0 );
+        $this->sign_up_amount    = ( isset( $data['sign_up_amount'] ) ? $data['sign_up_amount'] : NULL );
+        $this->recurring         = ( isset( $data['recurring'] ) ? $data['recurring'] : 0 );
+        $this->redirect_url      = ( isset( $data['redirect_url'] ) ? $data['redirect_url'] : '' );
+        $this->form_location     = ( isset( $data['form_location'] ) ? $data['form_location'] : '' );
+
+        $this->test_mode         = pms_is_payment_test_mode();
+
+        $this->user_data         = ( isset( $data['user_data'] ) ? $data['user_data'] : '' );
+        $this->subscription_data = ( isset( $data['subscription_data'] ) ? $data['subscription_data'] : '' );
+        
     }
 
     public function init() {}
@@ -126,5 +172,66 @@ Class PMS_Payment_Gateway {
     public function process_webhooks() {}
 
     public function fields() {}
+
+    /**
+     * Validates gateway specific fields
+     *
+     * Should be replaced by sub-classes
+     *
+     */
+    public function validate_fields() {}
+
+    /**
+     * Validates if gateway specific settings are present (e.g. paypal email address)
+     *
+     * Should be replaced by sub-classes
+     */
+    public function validate_credentials() {}
+
+    /**
+     * Processes a one-time payment
+     *
+     * @param int $payment_id       - the payment that needs to be processed
+     * @param int $subscription_id  - (optional) the subscription for which the payment is made
+     *
+     * @return bool
+     *
+     */
+    public function process_payment( $payment_id = 0, $subscription_id = 0 ) {
+
+        return false;
+
+    }
+
+
+    /**
+     * To make automatic future payments for a subscription certain information from the payment gateway
+     * should be saved for later access
+     *
+     * @param int $subscription_id
+     *
+     * @return bool
+     *
+     */
+    public function register_automatic_billing_info( $subscription_id = 0 ) {
+
+        return false;
+
+    }
+
+
+    /**
+     * Checks to see if a certain feature is supported by the payment gateway
+     *
+     * @param string $feature
+     *
+     * @return bool
+     *
+     */
+    public function supports( $feature = '' ) {
+
+        return ( in_array( $feature , $this->supports ) ? true : false );
+
+    }
 
 }

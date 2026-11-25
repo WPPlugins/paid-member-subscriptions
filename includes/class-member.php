@@ -1,6 +1,9 @@
 <?php
 
-/*
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/**
  * Member class stores and handles user data that is specific only for members
  *
  */
@@ -39,7 +42,7 @@ Class PMS_Member {
     public $subscriptions;
 
 
-    /*
+    /**
      * Constructor
      *
      */
@@ -52,7 +55,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Initialize method where we set the member data
      *
      * @param $user_id  - id of the user
@@ -77,7 +80,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Method that returns the properties as an associative array
      *
      * @return array
@@ -90,7 +93,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Method that returns an array with the class properties
      *
      * @return array
@@ -113,7 +116,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Return from the database the subscriptions associated with a user
      *
      * @return array
@@ -122,14 +125,13 @@ Class PMS_Member {
     public function get_subscriptions() {
         global $wpdb;
 
-        $subscriptions = $wpdb->get_results( "SELECT subscription_plan_id, start_date, expiration_date, status, payment_profile_id FROM {$wpdb->prefix}pms_member_subscriptions WHERE user_id = $this->user_id", ARRAY_A );
+        $subscriptions = $wpdb->get_results( $wpdb->prepare( "SELECT id, subscription_plan_id, start_date, expiration_date, status, payment_profile_id, billing_next_payment FROM {$wpdb->prefix}pms_member_subscriptions WHERE user_id = %d AND status != %s AND status != %s", $this->user_id, 'abandoned', 'pending_gift' ), ARRAY_A );
 
         return $subscriptions;
-
     }
 
 
-    /*
+    /**
      * Return an array that contains data about a member subscription
      *
      * @param $subscription_plan_id
@@ -147,7 +149,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Returns the number of subscriptions that a member has
      *
      * @return int
@@ -160,7 +162,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Returns an array with the ids of the subscription plans associated with the member
      *
      * @return array
@@ -177,8 +179,25 @@ Class PMS_Member {
 
     }
 
+    /**
+     * Returns an array with the ids of the subscriptions associated with the member
+     *
+     * @return array
+     *
+     */
+    public function get_subscription_ids() {
 
-    /*
+        $subscription_ids = array();
+
+        foreach( $this->subscriptions as $subscription )
+            $subscription_ids[] = $subscription['id'];
+
+        return $subscription_ids;
+
+    }
+
+
+    /**
      * Before removing a subscription from a member, if it is active we're
      * going to first change its status to canceled
      *
@@ -196,8 +215,10 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Removes from the database a member's subscription
+     *
+     * @deprecated 1.5.0                    Will be removed in the future
      *
      * @param $subscription_plan_id
      *
@@ -219,8 +240,10 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Updates in the database the member's subscription data
+     *
+     * @deprecated 1.5.0                    Will be removed in the future
      *
      * @param $subscription_plan_id
      * @param $start_date
@@ -253,8 +276,10 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Updates in the database the subscription plan id for a member's subscription
+     *
+     * @deprecated 1.5.0                    Will be removed in the future
      *
      * @param $old_subscription_plan_id
      * @param $new_subscription_plan_id
@@ -279,8 +304,10 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Add a new subscription in the database for this member
+     *
+     * @deprecated 1.5.0                    Will be removed in the future
      *
      * @param $subscription_plan_id
      * @param $start_date
@@ -306,7 +333,7 @@ Class PMS_Member {
     }
 
 
-    /*
+    /**
      * Method that checks if the user has a subscription plan id associated
      *
      * @return bool     - true if finds a subscription plan id, false if it doesn't

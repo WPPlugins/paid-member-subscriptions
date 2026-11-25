@@ -1,5 +1,8 @@
 <?php
 
+// Exit if accessed directly
+if ( ! defined( 'ABSPATH' ) ) exit;
+
 // WP_List_Table is not loaded automatically in the plugins section
 if( ! class_exists( 'WP_List_Table' ) ) {
     require_once( ABSPATH . 'wp-admin/includes/class-wp-list-table.php' );
@@ -42,25 +45,27 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
      */
     public function __construct() {
 
+        add_filter( 'pms_filter_users_table_data', array( $this, 'pms_filter_users' ));
+
         parent::__construct( array(
             'singular'  => 'member-add-new-bulk',
             'plural'    => 'members-add-new-bulk',
             'ajax'      => false
         ));
 
-        // Set data
-        $this->set_table_data();
-
         // Set items per page
         $items_per_page = get_user_meta( get_current_user_id(), 'pms_users_per_page', true );
 
         if( empty( $items_per_page ) ) {
-            $screen     = get_current_screen();
-            $per_page   = $screen->get_option('per_page');
+            $screen         = get_current_screen();
+            $per_page       = $screen->get_option( 'per_page' );
             $items_per_page = $per_page['default'];
         }
 
         $this->items_per_page = $items_per_page;
+
+        // Set data
+        $this->set_table_data();
 
     }
 
@@ -75,10 +80,10 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
 
         $columns = array(
             'cb'       => '<input type="checkbox" />',
-            'user_id'  => __( 'User ID', 'paid-member-subscriptions' ),
-            'username' => __( 'Username', 'paid-member-subscriptions' ),
-            'email'    => __( 'E-mail', 'paid-member-subscriptions' ),
-            'role'     => __( 'Role', 'paid-member-subscriptions' )
+            'user_id'  => esc_html__( 'User ID', 'paid-member-subscriptions' ),
+            'username' => esc_html__( 'Username', 'paid-member-subscriptions' ),
+            'email'    => esc_html__( 'E-mail', 'paid-member-subscriptions' ),
+            'role'     => esc_html__( 'Role', 'paid-member-subscriptions' )
         );
 
         return $columns;
@@ -137,22 +142,44 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
      */
     public function extra_tablenav( $which ) {
 
-        if( $which == 'top' ) {
+        if( $which == 'bottom' ) {
 
             $subscription_plans = pms_get_subscription_plans();
 
-            echo '<select id="pms_add_member_bulk_subscription_plan" name="subscription_plan_id">';
+            echo '<div class="cozmoslabs-form-field-wrapper">';
+                echo '<label class="cozmoslabs-form-field-label" for="pms_add_member_bulk_subscription_plan">'. esc_html__( 'Subscription Plan', 'paid-member-subscriptions' ) .'</label>';
+                echo '<select id="pms_add_member_bulk_subscription_plan" name="subscription_plan_id">';
 
-            echo '<option value="-1">' . __( 'Select Subscription Plan...', 'paid-member-subscriptions' ) . '</option>';
+                    echo '<option value="-1">' . esc_html__( 'Select Subscription Plan...', 'paid-member-subscriptions' ) . '</option>';
 
-            if( !empty( $subscription_plans ) ) {
-                foreach( $subscription_plans as $subscription_plan )
-                    echo '<option value="' . $subscription_plan->id . '">' . $subscription_plan->name . '</option>';
-            }
+                    if( !empty( $subscription_plans ) ) {
+                        foreach( $subscription_plans as $subscription_plan )
+                            echo '<option value="' . esc_attr( $subscription_plan->id ) . '">' . esc_html( $subscription_plan->name ) . '</option>';
+                    }
 
-            echo '</select>';
+                echo '</select>';
+            echo '</div>';
 
-            submit_button( __( 'Assign', 'paid-member-subscriptions' ), 'secondary', 'pms_add_member_bulk_assign', false );
+
+            echo '<div class="cozmoslabs-form-field-wrapper">';
+                echo '<label class="cozmoslabs-form-field-label" for="pms_add_member_bulk_subscription_status">'. esc_html__( 'Status', 'paid-member-subscriptions' ) .'</label>';
+                echo '<select id="pms_add_member_bulk_subscription_status" name="subscription_status" title="'. esc_html__( 'Select Subscription Status', 'paid-member-subscriptions' ) .'">';
+
+                    echo '<option value="" disabled>'. esc_html__( 'Select Subscription Status...', 'paid-member-subscriptions' ) .'</option>';
+                    echo '<option value="active">' . esc_html__( 'Active', 'paid-member-subscriptions' ) . '</option>';
+                    echo '<option value="pending">' . esc_html__( 'Pending', 'paid-member-subscriptions' ) . '</option>';
+                    echo '<option value="expired">' . esc_html__( 'Expired', 'paid-member-subscriptions' ) . '</option>';
+
+                echo '</select>';
+            echo '</div>';
+
+            echo '<div class="cozmoslabs-form-field-wrapper">';
+                echo '<label class="cozmoslabs-form-field-label" for="pms_add_member_bulk_subscription_expiration_date">'. esc_html__( 'Expiration Date', 'paid-member-subscriptions' ) .'</label>';
+                echo '<input id="pms_add_member_bulk_subscription_expiration_date" type="text" name="subscription_expiration_date" class="datepicker pms-subscription-field" value="" />';
+
+            echo '</div>';
+
+            submit_button( esc_html__( 'Assign', 'paid-member-subscriptions' ), 'primary', 'pms_add_member_bulk_assign', false );
 
         }
 
@@ -177,8 +204,8 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
                 'order'                => 'ASC',
                 'orderby'              => 'ID',
                 'offset'               => '',
-                'number'               => '',
-                'search'               => $_REQUEST['s']
+                'limit'                => '',
+                'search'               => sanitize_text_field( $_REQUEST['s'] )
             );
         }
 
@@ -194,23 +221,34 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
             }
 
             // Get the current view to filter results
-            $selected_view = ( isset( $_GET['pms-view'] ) ? trim( $_GET['pms-view'] ) : '' );
+            $selected_view = ( isset( $_GET['pms-view'] ) ? sanitize_text_field( $_GET['pms-view'] ) : '' );
         }
 
 
-        foreach( $users as $usr ) {
+        foreach( $users as $user ) {
 
-            $checkbox = '<label class="screen-reader-text" for="user_' . $usr->data->ID . '">' . sprintf( __( 'Select %s' ), $usr->data->user_login ) . '</label>'
-                . "<input type='checkbox' name='users[]' id='user_{$usr->data->ID}' value='{$usr->data->ID}' />";
+            $usr = get_userdata( $user['id'] );
+
+            $checkbox = '<label class="screen-reader-text" for="user_' . esc_attr( $usr->data->ID ) . '">' . sprintf( esc_html__( 'Select %s', 'paid-member-subscriptions' ), esc_html( $usr->data->user_login ) ) . '</label>'
+                . "<input type='checkbox' name='users[]' id='user_". esc_attr( $usr->data->ID ) ."' value='". esc_attr( $usr->data->ID ) ."' />";
+
+            if( !empty( $usr->roles ) ){
+                $role = array_values( $usr->roles );
+
+                if( !empty( $role[0] ) )
+                    $role = $role[0];
+            }
 
             $data[] = array(
                 'cb'                => $checkbox,
                 'user_id'           => $usr->data->ID,
                 'username'          => $usr->data->user_login,
                 'email'             => $usr->data->user_email,
-                'role'              => $usr->roles[0]
+                'role'              => ( ! empty( $role ) ? $role : '' )
             );
         }
+
+        $data = apply_filters( 'pms_filter_users_table_data', $data );
 
         $this->data = $data;
 
@@ -234,11 +272,10 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
 
         $this->_column_headers = array( $columns, $hidden_columns, $sortable );
 
-
         $data = $this->data;
         usort( $data, array( $this, 'sort_data' ) );
 
-        $paged = ( isset( $_GET['paged'] ) ? $_GET['paged'] : 1 );
+        $paged = ( isset( $_GET['paged'] ) ? (int)$_GET['paged'] : 1 );
 
         $this->set_pagination_args( array(
             'total_items' => count( $data ),
@@ -260,18 +297,18 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
 
         // Set defaults
         $orderby = 'username';
-        $order = 'asc';
+        $order   = 'asc';
 
         // If orderby is set, use this as the sort column
         if(!empty($_GET['orderby']))
         {
-            $orderby = $_GET['orderby'];
+            $orderby = sanitize_text_field( $_GET['orderby'] );
         }
 
         // If order is set use this as the order
         if(!empty($_GET['order']))
         {
-            $order = $_GET['order'];
+            $order = sanitize_text_field( $_GET['order'] );
         }
 
         $result = strnatcmp( $a[$orderby], $b[$orderby] );
@@ -330,10 +367,10 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
         $actions = array();
 
         // Add an edit user action for each member
-        $actions['view_user'] = '<a href="' . add_query_arg( array( 'user_id' => $item['user_id']), admin_url('user-edit.php') ) . '">' . __( 'Edit User', 'paid-member-subscriptions' ) . '</a>';
+        $actions['view_user'] = '<a href="' . esc_url( add_query_arg( array( 'user_id' => $item['user_id']), admin_url('user-edit.php') ) ) . '">' . esc_html__( 'Edit User', 'paid-member-subscriptions' ) . '</a>';
 
         // Return value saved for username and also the row actions
-        return $item['username'] . $this->row_actions( $actions );
+        return esc_html( $item['username'] ) . $this->row_actions( $actions );
 
     }
 
@@ -356,17 +393,17 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
 
             $output .= '<span class="pms-member-list-subscription pms-has-bubble">';
 
-                $output .= apply_filters( 'pms_list_table_' . $this->_args['plural'] . '_show_status_dot', '<span class="pms-status-dot ' . $member_subscription['status'] . '"></span>' );
+                $output .= apply_filters( 'pms_list_table_' . $this->_args['plural'] . '_show_status_dot', '<span class="pms-status-dot ' . esc_attr( $member_subscription['status'] ) . '"></span>' );
 
-                $output .= ( !empty( $subscription_plan->id ) ? $subscription_plan->name : sprintf( __( 'Subscription Plan Not Found - ID: %s', 'paid-member-subscriptions' ), $member_subscription['subscription_plan_id'] ) );
+                $output .= ( !empty( $subscription_plan->id ) ? esc_html( $subscription_plan->name ) : sprintf( esc_html__( 'Subscription Plan Not Found - ID: %s', 'paid-member-subscriptions' ), $member_subscription['subscription_plan_id'] ) );
 
                 $output .= '<div class="pms-bubble">';
 
-                    $statuses = pms_get_member_statuses();
+                    $statuses = pms_get_member_subscription_statuses();
 
                     $output .= '<div><span class="alignleft">' . 'Start date' . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['start_date'] ) . '</span></div>';
                     $output .= '<div><span class="alignleft">' . 'Expiration date' . '</span><span class="alignright">' . pms_sanitize_date( $member_subscription['expiration_date'] ) . '</span></div>';
-                    $output .= '<div><span class="alignleft">' . 'Status' . '</span><span class="alignright">' .( isset( $statuses[ $member_subscription['status'] ] ) ? $statuses[ $member_subscription['status'] ] : '' ) . '</span></div>';
+                    $output .= '<div><span class="alignleft">' . 'Status' . '</span><span class="alignright">' .( isset( $statuses[ $member_subscription['status'] ] ) ? esc_html( $statuses[ $member_subscription['status'] ] ) : '' ) . '</span></div>';
 
                 $output .= '</div>';
 
@@ -380,12 +417,31 @@ Class PMS_Members_Add_New_Bulk_List_Table extends WP_List_Table {
 
 
     /*
+     * Return filtered users list if any filtering options are present
+     *
+     */
+    public function pms_filter_users( $data ) {
+
+        if ( !empty( $_POST['pms-filter-user-role'] )) {
+
+            foreach ( $data as $key => $args ) {
+                if ( $args['role'] != sanitize_text_field( $_POST['pms-filter-user-role'] ))
+                    unset( $data[$key] );
+            }
+
+        }
+
+        return $data;
+    }
+
+
+    /*
      * Display if no items are found
      *
      */
     public function no_items() {
 
-        echo __( 'No users found', 'paid-member-subscriptions' );
+        echo esc_html__( 'No users found', 'paid-member-subscriptions' );
 
     }
 

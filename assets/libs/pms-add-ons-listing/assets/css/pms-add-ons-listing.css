@@ -1,0 +1,266 @@
+
+/***********************************************************/
+/* Style the Add-ons listing page
+/***********************************************************/
+
+.pms-add-on-user-messages {
+    display: none;
+}
+
+#pms-addons-page {
+    margin: 0;
+}
+
+#pms-add-ons-listing {
+    margin: 0 20px;
+}
+
+#pms-add-ons-listing .pms-add-on-notice {
+    height: 150px;
+    margin: 50px auto;
+    background: #E7F3EE;
+    border-radius: 50px 0 50px 0;
+    padding: 0 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+}
+
+#pms-add-ons-listing .pms-add-on-notice h3,
+#pms-add-ons-listing .pms-add-on-notice p {
+    width: 100%;
+    max-width: 1390px;
+    margin: 0 auto;
+}
+
+#pms-add-ons-listing .pms-add-on-notice h3 {
+    font-size: 24px;
+    line-height: 36px;
+    font-weight: 700;
+    color: #212121;
+    font-family: Lora, serif;
+}
+
+#pms-add-ons-listing .pms-add-on-notice p {
+    font-size: 18px;
+    line-height: 28px;
+    font-weight: 400;
+    color: #424242;
+    font-family: Poppins, sans-serif;
+}
+
+#pms-add-ons-listing .pms-add-ons-section {
+    margin-top: 50px;
+}
+
+.pms-add-ons-wrap h2,
+#pms-add-ons-listing .pms-add-ons-section h2 {
+    font-weight: 600 !important;
+    font-size: 14px !important;
+    line-height: 28px !important;
+    text-transform: uppercase;
+    color: #1E1E1E;
+    margin: 0 !important;
+}
+
+#pms-add-ons-listing .pms-add-ons-section p.description {
+    font-weight: 400;
+    font-size: 13px;
+    line-height: 16px;
+    color: #757575;
+    margin: 0 0 10px 0;
+}
+
+#pms-add-ons-listing #pms-addons {
+    width: 100%;
+    max-width: 1390px;
+    margin: 0 auto;
+}
+
+#pms-add-ons-listing .wp-list-table.add-ons {
+    background: none;
+    border: none;
+}
+
+#pms-add-ons-listing .tablenav,
+#pms-add-ons-listing .wp-list-table .check-column,
+#pms-add-ons-listing .wp-list-table thead,
+#pms-add-ons-listing .wp-list-table tfoot {
+    display: none;
+}
+
+#pms-add-ons-listing .wp-list-table tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 450px);
+    gap: 20px;
+}
+
+#pms-add-ons-listing .wp-list-table tbody tr {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    height: 220px;
+    padding: 18px;
+    box-sizing: border-box;
+    border: 1px solid #CCCCCC;
+    border-radius: 2px;
+    background: #FFFFFF;
+}
+
+#pms-add-ons-listing .wp-list-table .column-icon {
+    width: 80px !important;
+    padding: 0;
+    margin-right: 16px;
+}
+
+#pms-add-ons-listing .wp-list-table .column-icon img {
+    width: 100%;
+    height: auto;
+}
+
+#pms-add-ons-listing .wp-list-table .column-add_on {
+    flex-basis: 150px;
+    flex-grow: 1;
+    padding: 0;
+}
+
+#pms-add-ons-listing .wp-list-table .column-actions {
+    width: 100% !important;
+    padding: 0 !important;
+    align-self: flex-end;
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+}
+
+#pms-add-ons-listing .button-primary,
+#pms-add-ons-listing .button-secondary {
+    height: 40px;
+    min-width: 100px;
+    border-radius: 4px;
+}
+
+/* recommended plugins */
+.pms-add-ons-wrap {
+    width: 100%;
+    margin: 50px auto;
+    padding: 0 20px;
+}
+
+.pms-add-ons-wrap .pms-recommended-plugins {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, 450px);
+    gap: 20px;
+}
+
+.pms-add-ons-wrap .pms-recommended-plugins .pms-add-on-description {
+    height: 100px;
+    overflow: auto;
+}
+
+.pms-add-ons-wrap .plugin-card {
+    width: 450px;
+    margin: 0;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-top a.pms-recommended-plugin-logo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 10px;
+    height: 80px;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-top a.pms-tp-logo {
+    background: #006C9B;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-top a.pms-pb-logo {
+    background: #E8F2FF;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-top a.pms-recommended-plugin-logo img {
+    max-width: 260px;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-top a.pms-tp-logo img {
+    max-width: 220px;
+}
+
+.pms-add-ons-wrap .plugin-card .pms-add-on-title a {
+    color: #1E1E1E;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-bottom {
+    display: flex;
+    flex-direction: row;
+    padding: 12px;
+    align-items: center;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-bottom a.button {
+    order: 4;
+    margin-left: auto;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-bottom .spinner {
+    order: 3;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-bottom .pms-add-on-message {
+    order: 2;
+}
+
+.pms-add-ons-wrap .plugin-card .plugin-card-bottom .dashicons {
+    order: 1;
+}
+
+
+/***********************************************************/
+/* Responsive
+/***********************************************************/
+
+@media screen and (max-width: 499px) {
+    #pms-add-ons-listing .wp-list-table tbody tr {
+        height: unset;
+    }
+    #pms-add-ons-listing .wp-list-table tbody tr .column-actions {
+        margin-top: 20px;
+    }
+}
+@media screen and (max-width: 782px) {
+    #pms-add-ons-listing .wp-list-table .column-add_on {
+        display: block;
+        flex-basis: 100px !important;
+    }
+    #pms-add-ons-listing .wp-list-table .column-add_on:before,
+    #pms-add-ons-listing .wp-list-table .column-icon .toggle-row {
+        display: none;
+    }
+}
+@media screen and (max-width: 1139px) {
+    body[class*="_page_pms-addons-page"] .pms-add-ons-wrap,
+    #pms-add-ons-listing #pms-addons {
+        max-width: 450px !important;
+    }
+
+    body[class*="_page_pms-addons-page"] .pms-add-ons-wrap .pms-recommended-plugins,
+    #pms-add-ons-listing .wp-list-table tbody {
+        grid-template-columns: minmax(100%, 450px);
+    }
+}
+@media screen and (min-width: 1140px) and (max-width: 1609px) {
+    body[class*="_page_pms-addons-page"] .pms-add-ons-wrap,
+    #pms-add-ons-listing #pms-addons {
+        max-width: 920px !important;
+    }
+}
+@media screen and (min-width: 1610px) {
+    body[class*="_page_pms-addons-page"] .pms-add-ons-wrap,
+    #pms-add-ons-listing #pms-addons {
+        max-width: 1390px !important;
+    }
+}
